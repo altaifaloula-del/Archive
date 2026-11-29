@@ -1,0 +1,12 @@
+{
+  "name": "muktasab-archive",
+  "private": true,
+  "description": "MUKTASAB archive helper + Design Studio (design system, skills, agents, UI tests)",
+  "scripts": {
+    "test:ui": "node tests/ui.test.cjs",
+    "test:ui:fast": "node tests/ui.test.cjs --no-shots"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.2"
+  }
+}

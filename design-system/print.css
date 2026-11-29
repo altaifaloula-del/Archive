@@ -1,0 +1,28 @@
+/* ==========================================================================
+   MUKTASAB Design System — Report & Print (v1.0)
+   A4 portrait by default; add class .mk-report--landscape for wide ledgers.
+   ========================================================================== */
+@page{size:A4 portrait;margin:14mm 12mm 16mm}
+@page landscape{size:A4 landscape}
+.mk-report{background:#fff;color:#111;font:10.5pt/1.5 var(--f-body);max-inline-size:186mm;margin-inline:auto;padding:12mm 0}
+.mk-report--landscape{page:landscape;max-inline-size:273mm}
+.mk-report__head{display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:start;border-block-end:2.5pt solid #0B1F3A;padding-block-end:4mm;margin-block-end:5mm}
+.mk-report__org{font:700 14pt/1.3 var(--f-display);color:#0B1F3A;margin:0}
+.mk-report__meta{font-size:9pt;color:#444;margin:0}
+.mk-report__title{font:700 13pt/1.3 var(--f-display);margin:0 0 1mm;color:#0B1F3A}
+.mk-report__rule{block-size:1pt;background:#C9A227;border:0;margin:0 0 4mm}
+.mk-report table{inline-size:100%;border-collapse:collapse;font-size:9.5pt}
+.mk-report thead{display:table-header-group}  /* repeat headers on every page */
+.mk-report tfoot{display:table-footer-group}
+.mk-report th{background:#0B1F3A;color:#fff;text-align:start;padding:2mm 2.5mm;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mk-report td{padding:1.6mm 2.5mm;border-block-end:.5pt solid #ccc}
+.mk-report td.num,.mk-report th.num{text-align:end;font-family:var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-report tr.subtotal td{font-weight:700;border-block-start:.75pt solid #0B1F3A}
+.mk-report tr.total td{font-weight:700;border-block-start:1.5pt solid #0B1F3A;border-block-end:3pt double #0B1F3A}
+.mk-report tr{break-inside:avoid}
+.mk-report .neg{color:#A3322A} /* also rendered with parentheses — never colour alone */
+.mk-report__sign{display:grid;grid-template-columns:repeat(3,1fr);gap:10mm;margin-block-start:14mm;font-size:9pt}
+.mk-report__sign div{border-block-start:.75pt solid #333;padding-block-start:2mm;text-align:center}
+.mk-report__foot{margin-block-start:6mm;font-size:8pt;color:#666;display:flex;justify-content:space-between}
+@media screen{.mk-report{box-shadow:var(--shadow-2);padding:12mm;margin-block:var(--sp-6);border-radius:var(--r-sm)}}
+@media print{body{background:#fff}.mk-report{box-shadow:none;padding:0;margin:0}.mk-no-print{display:none!important}}

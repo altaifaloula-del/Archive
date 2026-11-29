@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MUKTASAB Design System</title>
+<script>/* set theme+lang before paint */try{const t=localStorage.getItem("mk-theme");if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem("mk-lang");if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="print.css">
+<style>
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-3)}
+.sw div{border:1px solid var(--c-line);border-radius:var(--r-md);overflow:hidden;font-size:var(--fs-xs)}
+.sw i{display:block;block-size:56px}
+.sw span{display:block;padding:var(--sp-2)}
+.chart text{fill:var(--c-muted);font:12px var(--f-num)}
+.chart .lbl{fill:var(--c-ink);font-weight:700}
+h2.sec{font:var(--fw-bold) var(--fs-xl) var(--f-display);margin:var(--sp-8) 0 var(--sp-3)}
+[data-en]{}
+</style>
+</head>
+<body class="mk">
+<a class="mk-skip" href="#main" data-i18n="skip">تخطَّ إلى المحتوى</a>
+<header class="mk-topbar"><div class="mk-container mk-topbar__in">
+  <a class="mk-brand" href="#"><span class="mk-brand__mark" aria-hidden="true">م</span><span data-i18n="brand">مكتسب · نظام التصميم</span></a>
+  <button class="mk-btn mk-btn--ghost" id="lang" type="button">English</button>
+  <button class="mk-btn mk-btn--ghost" id="theme" type="button" aria-label="Theme">◐</button>
+</div></header>
+
+<main id="main" class="mk-container">
+  <div class="mk-page-head"><h1 data-i18n="title">مرجع نظام التصميم</h1><p data-i18n="sub">الرموز والمكوّنات المعتمدة — كحلي وذهبي</p></div>
+
+  <h2 class="sec" data-i18n="colors">الألوان</h2>
+  <div class="sw" id="sw"></div>
+
+  <h2 class="sec" data-i18n="buttons">الأزرار والاختيارات</h2>
+  <div class="mk-card">
+    <div class="mk-cluster">
+      <button class="mk-btn mk-btn--primary" type="button" data-i18n="save">حفظ القيد</button>
+      <button class="mk-btn mk-btn--secondary" type="button" data-i18n="draft">حفظ كمسودة</button>
+      <button class="mk-btn mk-btn--ghost" type="button" data-i18n="cancel">إلغاء</button>
+      <button class="mk-btn mk-btn--danger" type="button" data-i18n="del">حذف</button>
+      <button class="mk-btn mk-btn--primary" type="button" disabled data-i18n="disabled">معطّل</button>
+    </div>
+    <div class="mk-chips" role="radiogroup" aria-label="Branch">
+      <button class="mk-chip" role="radio" aria-checked="true" type="button">طيبة والنسيم</button>
+      <button class="mk-chip" role="radio" aria-checked="false" type="button">كيلو 14</button>
+      <button class="mk-chip" role="radio" aria-checked="false" type="button">الأجواد</button>
+    </div>
+  </div>
+
+  <h2 class="sec" data-i18n="forms">النماذج</h2>
+  <div class="mk-card">
+    <div class="mk-grid-2">
+      <div class="mk-field"><label class="mk-label" for="f1" data-i18n="acc">رقم الحساب</label><input class="mk-input mk-input--ltr" id="f1" value="1101-001" inputmode="numeric"><p class="mk-hint" data-i18n="accHint">من دليل الحسابات</p></div>
+      <div class="mk-field"><label class="mk-label" for="f2" data-i18n="amt">المبلغ</label><input class="mk-input mk-input--ltr" id="f2" aria-invalid="true" aria-describedby="f2e" value="-50"><p class="mk-error" id="f2e" data-i18n="amtErr">يجب أن يكون المبلغ أكبر من صفر</p></div>
+    </div>
+    <div class="mk-alert mk-alert--success" role="status"><span class="mk-alert__icon" aria-hidden="true">✓</span><span data-i18n="ok">تم ترحيل القيد رقم 1045 بنجاح.</span></div>
+    <div class="mk-alert mk-alert--warning"><span class="mk-alert__icon" aria-hidden="true">!</span><span data-i18n="warn">الفترة المحاسبية لشهر أكتوبر مغلقة.</span></div>
+    <div class="mk-alert mk-alert--danger"><span class="mk-alert__icon" aria-hidden="true">✕</span><span data-i18n="err">القيد غير متوازن: الفرق 120.00</span></div>
+  </div>
+
+  <h2 class="sec" data-i18n="kpis">مؤشرات الأداء</h2>
+  <div class="mk-grid">
+    <div class="mk-kpi"><span class="mk-kpi__label" data-i18n="k1">المبيعات (الشهر)</span><span class="mk-kpi__value"><bdi>482,350</bdi></span><span class="mk-kpi__delta--up">▲ <bdi>8.2%</bdi></span></div>
+    <div class="mk-kpi"><span class="mk-kpi__label" data-i18n="k2">تكلفة الطعام</span><span class="mk-kpi__value"><bdi>31.4%</bdi></span><span class="mk-kpi__delta--down">▲ <bdi>1.1</bdi> pp</span></div>
+    <div class="mk-kpi"><span class="mk-kpi__label" data-i18n="k3">الذمم المدينة</span><span class="mk-kpi__value"><bdi>96,120</bdi></span><span class="mk-badge mk-badge--warning">12 &gt; 60d</span></div>
+  </div>
+
+  <h2 class="sec" data-i18n="table">الجداول</h2>
+  <div class="mk-table-wrap" tabindex="0" role="region" aria-labelledby="tcap"><table class="mk-table">
+    <caption id="tcap" data-i18n="tcap">ميزان المراجعة — نوفمبر 2026</caption>
+    <thead><tr><th data-i18n="th1">الحساب</th><th data-i18n="th2">الاسم</th><th class="num" data-i18n="th3">مدين</th><th class="num" data-i18n="th4">دائن</th><th data-i18n="th5">الحالة</th></tr></thead>
+    <tbody>
+      <tr><td><bdi>1101</bdi></td><td>الصندوق</td><td class="num">12,500.00</td><td class="num">—</td><td><span class="mk-badge mk-badge--success">✓ مطابق</span></td></tr>
+      <tr><td><bdi>1201</bdi></td><td>البنك الأهلي</td><td class="num">220,410.75</td><td class="num">—</td><td><span class="mk-badge mk-badge--warning">! قيد التسوية</span></td></tr>
+      <tr><td><bdi>2101</bdi></td><td>الموردون</td><td class="num">—</td><td class="num">84,900.00</td><td><span class="mk-badge mk-badge--info">i مفتوح</span></td></tr>
+      <tr><td><bdi>4101</bdi></td><td>إيرادات المبيعات</td><td class="num">—</td><td class="num">148,010.75</td><td><span class="mk-badge mk-badge--success">✓ مطابق</span></td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2" data-i18n="total">الإجمالي</td><td class="num">232,910.75</td><td class="num">232,910.75</td><td></td></tr></tfoot>
+  </table></div>
+
+  <h2 class="sec" data-i18n="chart">الرسوم البيانية</h2>
+  <div class="mk-card">
+    <h3 class="mk-card__title" data-i18n="chartT">المبيعات حسب الفرع (ألف ر.س)</h3>
+    <svg class="chart" viewBox="0 0 400 180" role="img" aria-label="Sales by branch: 182, 141, 96, 63">
+      <g id="bars"></g>
+    </svg>
+  </div>
+
+  <h2 class="sec" data-i18n="report">التقارير والطباعة</h2>
+  <article class="mk-report" aria-label="Report sample">
+    <div class="mk-report__head">
+      <div><p class="mk-report__org">مؤسسة مكتسب للمطاعم</p><p class="mk-report__meta">الرقم الضريبي <bdi>300000000000003</bdi></p></div>
+      <div><p class="mk-report__title">قائمة الدخل</p><p class="mk-report__meta">للفترة <bdi>2026-11-01</bdi> – <bdi>2026-11-30</bdi> · ر.س</p></div>
+    </div>
+    <hr class="mk-report__rule">
+    <table><thead><tr><th>البند</th><th class="num">الحالي</th><th class="num">السابق</th></tr></thead>
+      <tbody>
+        <tr><td>الإيرادات</td><td class="num">482,350.00</td><td class="num">445,700.00</td></tr>
+        <tr><td>تكلفة المبيعات</td><td class="num neg">(151,458.00)</td><td class="num neg">(135,050.00)</td></tr>
+        <tr class="subtotal"><td>مجمل الربح</td><td class="num">330,892.00</td><td class="num">310,650.00</td></tr>
+        <tr><td>المصروفات التشغيلية</td><td class="num neg">(212,300.00)</td><td class="num neg">(198,420.00)</td></tr>
+        <tr class="total"><td>صافي الربح</td><td class="num">118,592.00</td><td class="num">112,230.00</td></tr>
+      </tbody></table>
+    <div class="mk-report__sign"><div>أعدّه</div><div>راجعه</div><div>اعتمده</div></div>
+    <div class="mk-report__foot"><span>طُبع بواسطة مكتسب</span><span>صفحة 1 من 1</span></div>
+  </article>
+</main>
+<div class="mk-toast-region" aria-live="polite" id="toasts"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const tokens=["--c-bg","--c-surface","--c-ink","--c-muted","--c-primary","--c-accent","--c-accent-ink","--c-success","--c-warning","--c-danger","--c-info","--chart-1","--chart-2","--chart-3","--chart-4","--chart-5"];
+function swatches(){const cs=getComputedStyle(document.documentElement);$("sw").innerHTML="";
+  tokens.forEach(t=>{const d=document.createElement("div");const i=document.createElement("i");i.style.background=`var(${t})`;const s=document.createElement("span");s.textContent=`${t} ${cs.getPropertyValue(t).trim()}`;d.append(i,s);$("sw").append(d)})}
+function chart(){const data=[["طيبة",182],["كيلو 14",141],["الأجواد",96],["الحمدانية",63]];const max=200,g=$("bars");g.innerHTML="";
+  const rtl=document.dir==="rtl";
+  data.forEach(([n,v],i)=>{const w=v/max*260,y=10+i*40,x=rtl?300-w:100;
+    g.insertAdjacentHTML("beforeend",`<rect x="${x}" y="${y}" width="${w}" height="26" rx="4" fill="var(--chart-${i===0?2:1})"/>`+
+    `<text x="${rtl?310:90}" y="${y+18}" text-anchor="${rtl?"start":"end"}" class="lbl">${n}</text>`+
+    `<text x="${rtl?x-6:x+w+6}" y="${y+18}" text-anchor="${rtl?"end":"start"}">${v}</text>`)})}
+const EN={skip:"Skip to content",brand:"Muktasab · Design System",title:"Design System Reference",sub:"Approved tokens and components — Navy & Gold",colors:"Colours",buttons:"Buttons & choices",save:"Post entry",draft:"Save draft",cancel:"Cancel",del:"Delete",disabled:"Disabled",forms:"Forms",acc:"Account no.",accHint:"From chart of accounts",amt:"Amount",amtErr:"Amount must be greater than zero",ok:"Journal entry 1045 posted.",warn:"October accounting period is closed.",err:"Entry is unbalanced: difference 120.00",kpis:"KPIs",k1:"Sales (month)",k2:"Food cost",k3:"Receivables",table:"Tables",tcap:"Trial balance — Nov 2026",th1:"Account",th2:"Name",th3:"Debit",th4:"Credit",th5:"Status",total:"Total",chart:"Charts",chartT:"Sales by branch (SAR k)",report:"Reports & print"};
+const AR={};document.querySelectorAll("[data-i18n]").forEach(e=>AR[e.dataset.i18n]=e.textContent);
+function applyLang(l){const h=document.documentElement;h.lang=l;h.dir=l==="en"?"ltr":"rtl";const d=l==="en"?EN:AR;
+  document.querySelectorAll("[data-i18n]").forEach(e=>{if(d[e.dataset.i18n])e.textContent=d[e.dataset.i18n]});$("lang").textContent=l==="en"?"العربية":"English";chart()}
+$("lang").onclick=()=>{const l=document.documentElement.lang==="en"?"ar":"en";try{localStorage.setItem("mk-lang",l)}catch(e){}applyLang(l)};
+$("theme").onclick=()=>{const h=document.documentElement;const dark=h.dataset.theme?h.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  h.dataset.theme=dark?"light":"dark";try{localStorage.setItem("mk-theme",h.dataset.theme)}catch(e){}swatches()};
+applyLang(document.documentElement.lang);swatches();
+</script>
+</body>
+</html>

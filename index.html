@@ -3,184 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1F3A">
 <title>وسيط الأرشفة</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap">
+<script>/* Apply saved theme + language before first paint (no flash) */
+(function(){try{var th=localStorage.getItem("mk-theme");if(th==="dark"||th==="light")document.documentElement.dataset.theme=th;
+if(localStorage.getItem("mk-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap">
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components.css">
 <style>
-/* Layout: one working column — settings card, file list, then the send bar */
-:root{
-  --bg:#f3f5f4; --surface:#ffffff; --ink:#17221f; --muted:#5d6b67;
-  --line:#d9e1de; --accent:#0f6b55; --accent-ink:#ffffff; --soft:#e3efeb; --warn:#9a5b00;
-  --f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
-  --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#101614; --surface:#18211e; --ink:#e7eeeb; --muted:#9aaba5;
-  --line:#2a3633; --accent:#3fb894; --accent-ink:#06231b; --soft:#1d2e28; --warn:#e3a24a; color-scheme:dark}}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);
-  padding-block:20px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-header h1{font:700 1.5rem/1.3 var(--f-display);margin:0;text-wrap:balance}
-header p{margin:4px 0 0;color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
-.card h2{font:700 1rem var(--f-display);margin:0}
-.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--accent);font:700 .8rem var(--f-display);margin-left:8px}
-label{font-weight:500;font-size:.9rem;display:block;margin-bottom:6px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:460px){.grid{grid-template-columns:1fr}}
-select,input[type=date],input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
-select:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer;min-height:40px}
-.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.pick{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--line);border-radius:12px;padding:22px;cursor:pointer;color:var(--muted);text-align:center}
-.pick strong{color:var(--accent)}
-#fileIn{position:absolute;width:1px;height:1px;opacity:0}
-ul.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-ul.files li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.old{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere;min-width:0}
-.new{font-weight:700;overflow-wrap:anywhere;min-width:0;direction:rtl}
-.rm{grid-row:1/3;grid-column:2;align-self:center;background:none;border:0;color:var(--muted);font-size:1.3rem;cursor:pointer;width:36px;height:36px;border-radius:8px}
-.path{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:10px 12px}
-.path code{flex:1;font-family:var(--f-body);font-weight:500;overflow-wrap:anywhere;min-width:0}
-.btn{font:700 1rem var(--f-display);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;min-height:48px}
-.btn.primary{background:var(--accent);color:var(--accent-ink)}
-.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);font-size:.85rem;min-height:38px;padding:6px 12px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.bar{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);
-  padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.bar .btn.primary{flex:1}
-.note{font-size:.85rem;color:var(--muted)}
-.msg{font-size:.9rem;padding:10px 12px;border-radius:10px;background:var(--soft)}
-.msg.warn{color:var(--warn)}
-.empty{color:var(--muted);font-size:.9rem;text-align:center;padding:6px}
-details summary{cursor:pointer;font-weight:500}
-ol.log{margin:8px 0 0;padding-inline-start:20px;font-size:.85rem;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Screen-specific layout only — everything visual comes from the design system */
+body.mk{padding-block-end:calc(120px + env(safe-area-inset-bottom,0px))}
+main.mk-container{display:flex;flex-direction:column;gap:var(--sp-4)}
+#fileIn{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+.file-new{font-weight:var(--fw-bold);overflow-wrap:anywhere;min-inline-size:0}
+.file-old{color:var(--c-muted);font-size:var(--fs-sm);overflow-wrap:anywhere;min-inline-size:0}
+.file-old bdi{unicode-bidi:plaintext}
+.file-new bdi{unicode-bidi:isolate}
+.rm{grid-row:1/3;grid-column:2;color:var(--c-muted);font-size:1.25rem;border:0;background:transparent}
+.rm:hover{color:var(--c-danger);background:var(--c-danger-soft)}
+.path-seg{unicode-bidi:isolate}
+ol.log{margin:var(--sp-2) 0 0;padding-inline-start:var(--sp-5);font-size:var(--fs-sm);color:var(--c-muted)}
+.count{font-family:var(--f-num);font-size:var(--fs-sm);color:var(--c-muted);font-weight:var(--fw-regular);margin-inline-start:auto}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>وسيط الأرشفة إلى زوهو</h1>
-    <p>اختر الملفات من التنزيلات، صنّفها، ثم أرسلها إلى WorkDrive بأسماء موحّدة.</p>
-  </header>
+<body class="mk">
+<a class="mk-skip" href="#main" data-i18n="skip">تخطَّ إلى المحتوى</a>
 
-  <section class="card">
-    <h2><span class="step">1</span>التصنيف</h2>
-    <div>
-      <label>الفرع</label>
-      <div class="chips" id="branches"></div>
+<header class="mk-topbar"><div class="mk-container mk-container--form mk-topbar__in">
+  <span class="mk-brand"><span class="mk-brand__mark" aria-hidden="true">م</span><span data-i18n="brand">مكتسب</span></span>
+  <button class="mk-btn mk-btn--ghost" id="langToggle" type="button" lang="en">English</button>
+  <button class="mk-btn mk-btn--ghost mk-btn--icon" id="themeToggle" type="button" aria-label="الوضع الداكن">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+  </button>
+</div></header>
+
+<main id="main" class="mk-container mk-container--form">
+  <div class="mk-page-head">
+    <h1 data-i18n="title">وسيط الأرشفة إلى زوهو</h1>
+    <p data-i18n="lead">اختر الملفات من التنزيلات، صنّفها، ثم أرسلها إلى WorkDrive بأسماء موحّدة.</p>
+  </div>
+
+  <section class="mk-card" aria-labelledby="h-class">
+    <h2 class="mk-card__title" id="h-class"><span class="mk-step" aria-hidden="true">1</span><span data-i18n="s1">التصنيف</span></h2>
+    <div class="mk-field">
+      <span class="mk-label" id="lbl-branch" data-i18n="branch">الفرع</span>
+      <div class="mk-chips" id="branches" role="radiogroup" aria-labelledby="lbl-branch"></div>
     </div>
-    <div>
-      <label>نوع المستند</label>
-      <div class="chips" id="types"></div>
+    <div class="mk-field">
+      <span class="mk-label" id="lbl-type" data-i18n="type">نوع المستند</span>
+      <div class="mk-chips" id="types" role="radiogroup" aria-labelledby="lbl-type"></div>
     </div>
-    <div class="grid">
-      <div><label for="docDate">تاريخ المستند</label><input type="date" id="docDate"></div>
-      <div><label for="docNote">وصف قصير (اختياري)</label><input type="text" id="docNote" placeholder="مثال: المراعي أو 1045" maxlength="30"></div>
+    <div class="mk-grid-2">
+      <div class="mk-field"><label class="mk-label" for="docDate" data-i18n="date">تاريخ المستند</label><input class="mk-input" type="date" id="docDate"></div>
+      <div class="mk-field"><label class="mk-label" for="docNote" data-i18n="note">وصف قصير (اختياري)</label><input class="mk-input" type="text" id="docNote" data-i18n-ph="notePh" placeholder="مثال: المراعي أو 1045" maxlength="30" dir="auto" autocomplete="off"></div>
     </div>
   </section>
 
-  <section class="card">
-    <h2><span class="step">2</span>الملفات</h2>
-    <label class="pick" for="fileIn"><span><strong>اضغط لاختيار الملفات</strong><br><span class="note">افتح «التنزيلات» من القائمة وحدّد ملفًا أو أكثر</span></span></label>
+  <section class="mk-card" aria-labelledby="h-files">
+    <h2 class="mk-card__title" id="h-files"><span class="mk-step" aria-hidden="true">2</span><span data-i18n="s2">الملفات</span><span class="count" id="count" aria-live="polite"></span></h2>
+    <label class="mk-drop" for="fileIn" id="drop">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="m9 13 3-3 3 3"/></svg>
+      <strong data-i18n="pick">اضغط لاختيار الملفات</strong>
+      <span class="mk-hint" data-i18n="pickHint">افتح «التنزيلات» من القائمة وحدّد ملفًا أو أكثر</span>
+    </label>
     <input type="file" id="fileIn" multiple>
-    <ul class="files" id="list"></ul>
-    <p class="empty" id="empty">لم تُختر ملفات بعد.</p>
+    <ul class="mk-list" id="list"></ul>
+    <p class="mk-empty" id="empty" data-i18n="empty">لم تُختر ملفات بعد.</p>
   </section>
 
-  <section class="card">
-    <h2><span class="step">3</span>المجلد في WorkDrive</h2>
-    <div class="path"><code id="path"></code><button class="btn ghost" id="copyPath" type="button">نسخ</button></div>
-    <p class="note">عند فتح WorkDrive من نافذة المشاركة اختر هذا المجلد أو أنشئه مرة واحدة.</p>
-    <p class="msg" id="msg" hidden></p>
+  <section class="mk-card" aria-labelledby="h-folder">
+    <h2 class="mk-card__title" id="h-folder"><span class="mk-step" aria-hidden="true">3</span><span data-i18n="s3">المجلد في WorkDrive</span></h2>
+    <div class="mk-path"><code id="path" lang="ar" dir="rtl"></code><button class="mk-btn mk-btn--ghost" id="copyPath" type="button" data-i18n="copy">نسخ</button></div>
+    <p class="mk-hint" data-i18n="folderHint">عند فتح WorkDrive من نافذة المشاركة اختر هذا المجلد أو أنشئه مرة واحدة.</p>
+    <p class="mk-alert" id="msg" role="status" aria-live="polite" hidden></p>
   </section>
 
-  <section class="card">
-    <details>
-      <summary>سجل آخر الإرسالات على هذا الجهاز</summary>
+  <section class="mk-card">
+    <details class="mk-details">
+      <summary data-i18n="logTitle">سجل آخر الإرسالات على هذا الجهاز</summary>
       <ol class="log" id="log"></ol>
     </details>
   </section>
-</div>
+</main>
 
-<div class="bar"><div class="in">
-  <button class="btn primary" id="send" type="button" disabled>إرسال إلى WorkDrive</button>
-  <button class="btn ghost" id="clear" type="button">مسح</button>
+<div class="mk-actionbar"><div class="mk-actionbar__in">
+  <button class="mk-btn mk-btn--primary" id="send" type="button" disabled>إرسال إلى WorkDrive</button>
+  <button class="mk-btn mk-btn--secondary" id="clear" type="button" data-i18n="clear">مسح</button>
 </div></div>
 
 <script>
-const BRANCHES=[{n:"طيبة والنسيم",k:"طيبة-النسيم"},{n:"كيلو 14",k:"كيلو14"},{n:"الأجواد",k:"الأجواد"},{n:"الحمدانية",k:"الحمدانية"},{n:"الإدارة",k:"الإدارة"}];
+/* ---- Data (folder & file names stay Arabic in every UI language — they are WorkDrive data) ---- */
+const BRANCHES=[{n:"طيبة والنسيم",k:"طيبة-النسيم",en:"Taibah & Al-Naseem"},{n:"كيلو 14",k:"كيلو14",en:"Kilo 14"},{n:"الأجواد",k:"الأجواد",en:"Al-Ajwad"},{n:"الحمدانية",k:"الحمدانية",en:"Al-Hamdaniyah"},{n:"الإدارة",k:"الإدارة",en:"Head office"}];
 const TYPES=["فاتورة مشتريات","فاتورة مبيعات","كشف بنك","ضريبة","رواتب","إيصال","عقد","أخرى"];
+const TYPES_EN={"فاتورة مشتريات":"Purchase invoice","فاتورة مبيعات":"Sales invoice","كشف بنك":"Bank statement","ضريبة":"Tax","رواتب":"Payroll","إيصال":"Receipt","عقد":"Contract","أخرى":"Other"};
+
+/* ---- i18n ---- */
+const I18N={
+  ar:{sendN:n=>`إرسال ${n} ملف إلى WorkDrive`,send0:"إرسال إلى WorkDrive",orig:"الأصلي: ",remove:f=>`إزالة ${f}`,count:n=>n?`${n} ملف`:"",
+      copied:"تم نسخ مسار المجلد.",copyFail:"حدّد النص الظاهر وانسخه يدويًا.",shared:p=>"تم التسليم. اختر WorkDrive ثم المجلد: "+p,
+      shareFail:m=>"تعذّر فتح نافذة المشاركة: "+m,fallback:"هذا المتصفح لا يدعم إرسال الملفات مباشرة، فحُفظت نسخ بالأسماء الجديدة في التنزيلات. افتح WorkDrive ← + ← رفع ملف واخترها.",
+      logEmpty:"لا يوجد بعد.",logRow:(t,c,p)=>`${t} — ${c} ملف — ${p}`,dark:"الوضع الداكن",light:"الوضع الفاتح",langBtn:"English",locale:"ar-SA-u-ca-gregory-nu-latn"},
+  en:{skip:"Skip to content",brand:"Muktasab",title:"Archive helper for Zoho",lead:"Pick files from Downloads, classify them, then send them to WorkDrive with standard names.",
+      s1:"Classification",branch:"Branch",type:"Document type",date:"Document date",note:"Short description (optional)",notePh:"e.g. Almarai or 1045",
+      s2:"Files",pick:"Tap to choose files",pickHint:"Open “Downloads” from the menu and select one or more files",empty:"No files chosen yet.",
+      s3:"WorkDrive folder",copy:"Copy",folderHint:"When WorkDrive opens from the share sheet, choose this folder or create it once.",
+      logTitle:"Recent sends on this device",clear:"Clear",
+      sendN:n=>`Send ${n} file${n>1?"s":""} to WorkDrive`,send0:"Send to WorkDrive",orig:"Original: ",remove:f=>`Remove ${f}`,count:n=>n?`${n} file${n>1?"s":""}`:"",
+      copied:"Folder path copied.",copyFail:"Select the text shown and copy it manually.",shared:p=>"Handed over. Choose WorkDrive, then the folder: "+p,
+      shareFail:m=>"Could not open the share sheet: "+m,fallback:"This browser can't send files directly, so renamed copies were saved to Downloads. Open WorkDrive → + → Upload file and pick them.",
+      logEmpty:"Nothing yet.",logRow:(t,c,p)=>`${t} — ${c} file${c>1?"s":""} — ${p}`,dark:"Dark mode",light:"Light mode",langBtn:"العربية",locale:"en-GB"}
+};
+const AR_STATIC={};document.querySelectorAll("[data-i18n]").forEach(e=>AR_STATIC[e.dataset.i18n]=e.textContent);
+AR_STATIC.notePh=document.getElementById("docNote").placeholder;
+const lang=()=>document.documentElement.lang==="en"?"en":"ar";
+const t=k=>(I18N[lang()][k]!==undefined?I18N[lang()][k]:AR_STATIC[k]);
+
 const st={branch:BRANCHES[0],type:TYPES[0],files:[]};
 const $=id=>document.getElementById(id);
 
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function storeRaw(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+/* Local date (toISOString is UTC: wrong before 03:00 in Riyadh) */
+function today(){const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 
+/* ---- Chips: radiogroup with roving tabindex + arrow keys ---- */
 function chips(el,items,label,get,set){
   el.innerHTML="";
-  items.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label(it);
-    b.setAttribute("aria-pressed",get()===it);b.onclick=()=>{set(it);chips(el,items,label,get,set);render()};el.appendChild(b)});
+  items.forEach((it,idx)=>{const b=document.createElement("button");b.type="button";b.className="mk-chip";b.textContent=label(it);
+    const on=get()===it;b.setAttribute("role","radio");b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1;
+    b.onclick=()=>{set(it);chips(el,items,label,get,set);render();el.querySelector('[aria-checked="true"]').focus()};
+    b.onkeydown=e=>{const fwd=document.dir==="rtl"?"ArrowLeft":"ArrowRight",back=document.dir==="rtl"?"ArrowRight":"ArrowLeft";
+      let n=null;if(e.key===fwd||e.key==="ArrowDown")n=(idx+1)%items.length;else if(e.key===back||e.key==="ArrowUp")n=(idx-1+items.length)%items.length;
+      else if(e.key==="Home")n=0;else if(e.key==="End")n=items.length-1;
+      if(n!==null){e.preventDefault();set(items[n]);chips(el,items,label,get,set);render();el.children[n].focus()}};
+    el.appendChild(b)});
 }
+function drawChips(){
+  chips($("branches"),BRANCHES,b=>lang()==="en"?b.en:b.n,()=>st.branch,b=>{st.branch=b;store("arch-branch",b.k)});
+  chips($("types"),TYPES,x=>lang()==="en"?TYPES_EN[x]:x,()=>st.type,x=>st.type=x);
+}
+
 const clean=s=>s.trim().replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g,"-");
 function ext(name){const i=name.lastIndexOf(".");return i>0?name.slice(i):""}
 function newName(f,i){
-  const d=$("docDate").value||new Date().toISOString().slice(0,10);
+  const d=$("docDate").value||today();
   const note=clean($("docNote").value);
   const seq=st.files.length>1?"_"+String(i+1).padStart(2,"0"):"";
   return [st.branch.k,clean(st.type),d].join("_")+(note?"_"+note:"")+seq+ext(f.name).toLowerCase();
 }
-function folder(){const d=$("docDate").value||new Date().toISOString().slice(0,10);return `${st.branch.n} / ${d.slice(0,7)} / ${st.type}`}
+function folder(){const d=$("docDate").value||today();return `${st.branch.n} / ${d.slice(0,7)} / ${st.type}`}
 
+function bdi(text){const b=document.createElement("bdi");b.textContent=text;return b}
+/* Display-only: isolate each "_" segment and the extension so dates/numbers keep their order next to Arabic (bidi rule W2) */
+function nameSegments(name){const e=ext(name),base=e?name.slice(0,-e.length):name;return base.split("_").map((x,i)=>i?"_"+x:x).concat(e?[e]:[])}
 function render(){
   const ul=$("list");ul.innerHTML="";
-  st.files.forEach((f,i)=>{const li=document.createElement("li");
-    const n=document.createElement("div");n.className="new";n.textContent=newName(f,i);
-    const o=document.createElement("div");o.className="old";o.textContent="الأصلي: "+f.name;
-    const r=document.createElement("button");r.className="rm";r.type="button";r.setAttribute("aria-label","إزالة");r.textContent="×";
-    r.onclick=()=>{st.files.splice(i,1);render()};li.append(n,r,o);ul.appendChild(li)});
+  st.files.forEach((f,i)=>{const li=document.createElement("li");li.className="mk-list__item";
+    const n=document.createElement("div");n.className="file-new";n.dir="rtl";n.title=newName(f,i);nameSegments(newName(f,i)).forEach(seg=>{if(seg[0]==="_"){n.append("_");seg=seg.slice(1)}n.append(bdi(seg))});
+    const o=document.createElement("div");o.className="file-old";o.append(t("orig"),bdi(f.name));
+    const r=document.createElement("button");r.className="mk-btn mk-btn--icon rm";r.type="button";r.setAttribute("aria-label",t("remove")(f.name));r.textContent="×";
+    r.onclick=()=>{st.files.splice(i,1);render();($("list").querySelector(".rm")||$("fileIn")).focus()};li.append(n,r,o);ul.appendChild(li)});
   $("empty").hidden=st.files.length>0;
+  $("count").textContent=t("count")(st.files.length);
   $("send").disabled=!st.files.length;
-  $("send").textContent=st.files.length?`إرسال ${st.files.length} ملف إلى WorkDrive`:"إرسال إلى WorkDrive";
-  $("path").textContent=folder();
+  $("send").textContent=st.files.length?t("sendN")(st.files.length):t("send0");
+  const p=$("path");p.innerHTML="";folder().split(" / ").forEach((seg,i)=>{if(i)p.append(" / ");const s=document.createElement("span");s.className="path-seg";s.textContent=seg;p.append(s)});
 }
-function say(t,warn){const m=$("msg");m.textContent=t;m.className="msg"+(warn?" warn":"");m.hidden=false}
+function say(txt,warn){const m=$("msg");m.textContent=txt;m.className="mk-alert"+(warn?" mk-alert--warning":" mk-alert--success");m.hidden=false}
 
 function renderLog(){const l=store("arch-log")||[];const ol=$("log");ol.innerHTML="";
-  if(!l.length){ol.innerHTML="<li>لا يوجد بعد.</li>";return}
-  l.slice(0,20).forEach(e=>{const li=document.createElement("li");li.textContent=`${e.t} — ${e.c} ملف — ${e.p}`;ol.appendChild(li)})}
-function addLog(){const l=store("arch-log")||[];l.unshift({t:new Date().toLocaleString("ar-SA"),c:st.files.length,p:folder()});store("arch-log",l.slice(0,50));renderLog()}
+  if(!l.length){const li=document.createElement("li");li.textContent=t("logEmpty");ol.appendChild(li);return}
+  l.slice(0,20).forEach(e=>{const li=document.createElement("li");li.textContent=t("logRow")(e.t,e.c,e.p);ol.appendChild(li)})}
+function addLog(){const l=store("arch-log")||[];l.unshift({t:new Date().toLocaleString(t("locale")),c:st.files.length,p:folder()});store("arch-log",l.slice(0,50));renderLog()}
 
-async function copyText(t){try{await navigator.clipboard.writeText(t);say("تم نسخ مسار المجلد.")}catch(e){
-  const r=document.createRange();r.selectNodeContents($("path"));const s=getSelection();s.removeAllRanges();s.addRange(r);say("حدّد النص الظاهر وانسخه يدويًا.",true)}}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);say(t("copied"))}catch(e){
+  const r=document.createRange();r.selectNodeContents($("path"));const s=getSelection();s.removeAllRanges();s.addRange(r);say(t("copyFail"),true)}}
 
 async function send(){
   const files=st.files.map((f,i)=>new File([f],newName(f,i),{type:f.type||"application/octet-stream"}));
+  const btn=$("send");
   if(navigator.canShare&&navigator.canShare({files})){
-    try{await navigator.share({files,title:folder()});addLog();say("تم التسليم. اختر WorkDrive ثم المجلد: "+folder());}
-    catch(e){if(e.name!=="AbortError")say("تعذّر فتح نافذة المشاركة: "+e.message,true)}
+    btn.setAttribute("aria-busy","true");
+    try{await navigator.share({files,title:folder()});addLog();say(t("shared")(folder()));}
+    catch(e){if(e.name!=="AbortError")say(t("shareFail")(e.message),true)}
+    finally{btn.removeAttribute("aria-busy")}
     return;
   }
-  // بديل: حفظ نسخ بالأسماء الجديدة ثم رفعها من داخل WorkDrive
-  files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*400));
+  // Fallback: save renamed copies, then upload them from inside WorkDrive
+  files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement("a");const u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},i*400));
   addLog();
-  say("هذا المتصفح لا يدعم إرسال الملفات مباشرة، فحُفظت نسخ بالأسماء الجديدة في التنزيلات. افتح WorkDrive ← + ← رفع ملف واخترها.",true);
+  say(t("fallback"),true);
 }
 
-$("docDate").value=new Date().toISOString().slice(0,10);
+function addFiles(list){st.files.push(...list);render()}
+
+/* ---- Language & theme ---- */
+function applyLang(l){
+  const h=document.documentElement;h.lang=l;h.dir=l==="en"?"ltr":"rtl";
+  document.querySelectorAll("[data-i18n]").forEach(e=>{const v=t(e.dataset.i18n);if(typeof v==="string")e.textContent=v});
+  document.querySelectorAll("[data-i18n-ph]").forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  const lb=$("langToggle");lb.textContent=t("langBtn");lb.lang=l==="en"?"ar":"en";
+  document.title=l==="en"?"Archive helper":"وسيط الأرشفة";
+  syncThemeLabel();drawChips();render();renderLog();
+}
+const isDark=()=>{const d=document.documentElement.dataset.theme;return d?d==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+function syncThemeLabel(){const b=$("themeToggle");b.setAttribute("aria-label",isDark()?t("light"):t("dark"));b.setAttribute("aria-pressed",isDark())}
+$("themeToggle").onclick=()=>{const next=isDark()?"light":"dark";document.documentElement.dataset.theme=next;storeRaw("mk-theme",next);syncThemeLabel()};
+$("langToggle").onclick=()=>{const l=lang()==="en"?"ar":"en";storeRaw("mk-lang",l);applyLang(l)};
+
+/* ---- Init ---- */
+$("docDate").value=today();
 const sb=store("arch-branch");if(sb){const b=BRANCHES.find(x=>x.k===sb);if(b)st.branch=b}
-chips($("branches"),BRANCHES,b=>b.n,()=>st.branch,b=>{st.branch=b;store("arch-branch",b.k)});
-chips($("types"),TYPES,t=>t,()=>st.type,t=>st.type=t);
-$("fileIn").onchange=e=>{st.files.push(...e.target.files);e.target.value="";render()};
+$("fileIn").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("is-over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove("is-over")));
+drop.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 $("docDate").oninput=render;$("docNote").oninput=render;
 $("copyPath").onclick=()=>copyText(folder());
 $("send").onclick=send;
 $("clear").onclick=()=>{st.files=[];$("docNote").value="";$("msg").hidden=true;render()};
-render();renderLog();
+applyLang(lang());
 </script>
 </body>
 </html>
