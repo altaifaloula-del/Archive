@@ -244,6 +244,25 @@ erDiagram
   HANDOVERS { text status "draft|signed (final)" bytea signature_png jsonb summary }
 ```
 
+## 5ج. المالية والفوترة ✅ (المرحلة 9، الترحيل 011)
+
+```mermaid
+erDiagram
+  PROJECTS ||--o{ INVOICES : billed
+  QUOTATION_VERSIONS ||--o{ INVOICES : "milestones (sum <= 100%)"
+  INVOICES ||--|{ INVOICE_LINES : contains
+  INVOICES ||--o{ INVOICES : "credit notes (original_invoice_id)"
+  INVOICES ||--o{ RECEIPTS : "paid by (<= balance)"
+  PROJECTS ||--o{ RECEIPTS : "on account"
+  CONTACTS ||--o{ SUPPLIER_INVOICES : "supplier"
+  PURCHASE_ORDERS ||--o{ SUPPLIER_INVOICES : "matched to received value"
+  SUPPLIER_INVOICES ||--o{ SUPPLIER_PAYMENTS : "pending, approved (other person), paid"
+  INVOICES { text number "assigned at issue, gapless" text kind "invoice|credit_note" text status "draft|issued (final)" text invoice_type "standard|simplified" text qr_tlv "ZATCA phase 1" jsonb seller "frozen" jsonb buyer "frozen" }
+  RECEIPTS { numeric amount text status "posted|voided (reason)" }
+  SUPPLIER_INVOICES { text supplier_ref "unique per supplier" numeric received_value numeric variance text status "draft|approved|rejected" }
+  SUPPLIER_PAYMENTS { text status "pending|approved|paid|rejected" uuid requested_by uuid approved_by "must differ" }
+```
+
 ## 6. الاعتمادات والذكاء الاصطناعي والتكامل
 
 ```mermaid
