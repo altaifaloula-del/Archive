@@ -44,6 +44,13 @@ fi
 
 (cd "$ROOT" && node --test db/tests/*.test.mjs)
 
+echo "→ rollback check: 011 alone (down, then re-apply)"
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/011_finance.down.sql"
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('invoices','receipts','supplier_invoices','supplier_payments')")" = 0 ] || { echo "011 down left tables behind"; exit 1; }
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename = 'handovers'")" = 1 ] || { echo "011 down removed earlier tables"; exit 1; }
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/011_finance.sql"
+echo "✓ 011 rollback and re-apply succeeded"
+
 echo "→ rollback check: 010 alone (down, then re-apply)"
 psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/010_execution.down.sql"
 [ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('work_orders','installation_jobs','handovers','attachments')")" = 0 ] || { echo "010 down left tables behind"; exit 1; }
