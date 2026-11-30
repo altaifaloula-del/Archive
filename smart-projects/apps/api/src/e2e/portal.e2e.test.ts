@@ -155,6 +155,9 @@ describe('customer portal', () => {
     assert.equal(v2.version, 2);
     const all = ok(await admin.get(`/projects/${S.pA}/files`));
     assert.equal(all.filter((f: any) => f.document_key === v2.document_key).length, 2);
+    // The client sees the document once, at its latest version.
+    const shared = ok(await clientA.get(`/portal/projects/${S.pA}`)).files;
+    assert.deepEqual(shared.map((f: any) => [f.id, f.version]), [[v2.id, 2]]);
   });
 });
 

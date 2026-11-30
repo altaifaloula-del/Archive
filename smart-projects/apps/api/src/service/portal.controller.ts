@@ -112,7 +112,8 @@ export class PortalController {
       const handovers = (await c.query("SELECT id, number, signed_at FROM sp.handovers WHERE project_id = $1 AND status = 'signed'", [id])).rows;
       const warranty = (await c.query("SELECT to_char(starts_on, 'YYYY-MM-DD') starts_on, to_char(ends_on, 'YYYY-MM-DD') ends_on, terms, ends_on >= sp.today() AS active FROM sp.warranties WHERE project_id = $1", [id])).rows[0] ?? null;
       const maintenance = (await c.query('SELECT id, number, title, status, under_warranty, rating, created_at, resolution FROM sp.maintenance_requests WHERE project_id = $1 ORDER BY created_at DESC', [id])).rows;
-      const files = (await c.query("SELECT id, title, category, content_type, created_at FROM sp.files WHERE project_id = $1 AND entity = 'project' AND visible_to_portal ORDER BY created_at DESC", [id])).rows;
+      const files = (await c.query(`SELECT * FROM (SELECT DISTINCT ON (document_key) id, title, category, content_type, version, created_at FROM sp.files
+         WHERE project_id = $1 AND entity = 'project' AND visible_to_portal ORDER BY document_key, version DESC) latest ORDER BY created_at DESC`, [id])).rows;
       return {
         project: { id: p.id, code: p.code, name: p.name, status: p.status, stage_key: p.stage_key, due_date: p.due_date, site_city: p.site_city, site_address: p.site_address },
         stages: type.default_stages, measurements, approvals, quotations, invoices, receipts, visits, handovers, warranty, maintenance, files,

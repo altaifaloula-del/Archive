@@ -9,6 +9,7 @@ import { arQuote, enQuote } from './i18n-quote';
 import { arStock, enStock } from './i18n-stock';
 import { arExec, enExec } from './i18n-exec';
 import { arFin, enFin } from './i18n-fin';
+import { arPortal, enPortal } from './i18n-portal';
 import { dirOf, Locale, LOCALE_COOKIE } from './locale';
 
 export type { Locale } from './locale';
@@ -338,9 +339,9 @@ const enBase: typeof arBase = {
   err_last_admin: 'At least one active administrator must remain',
 };
 
-const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock, ...arExec, ...arFin };
+const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock, ...arExec, ...arFin, ...arPortal };
 type Dict = typeof ar;
-const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock, ...enExec, ...enFin };
+const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock, ...enExec, ...enFin, ...enPortal };
 
 export const dictionaries: Record<Locale, Dict> = { ar, en };
 export type TKey = keyof Dict;
@@ -371,6 +372,8 @@ export const moduleLabels: Record<string, [string, string]> = {
   invoices: ['الفواتير', 'Invoices'], invoice_lines: ['بنود الفواتير', 'Invoice lines'], receipts: ['سندات القبض', 'Receipts'],
   supplier_invoices: ['فواتير الموردين', 'Supplier invoices'], supplier_payments: ['دفعات الموردين', 'Supplier payments'],
   finance_settings: ['إعدادات الفوترة', 'Invoicing settings'],
+  files: ['المستندات', 'Documents'], customer_approvals: ['قرارات العملاء', 'Client decisions'], warranties: ['الضمانات', 'Warranties'],
+  maintenance_requests: ['طلبات الصيانة', 'Maintenance requests'], rfqs: ['طلبات التسعير', 'Requests for quotation'], po_acknowledgements: ['تأكيدات الموردين', 'Supplier confirmations'],
   items: ['الأصناف', 'Items'], item_categories: ['تصنيفات الأصناف', 'Item categories'], samples: ['العينات', 'Samples'],
 };
 export const actionLabels: Record<string, [string, string]> = {

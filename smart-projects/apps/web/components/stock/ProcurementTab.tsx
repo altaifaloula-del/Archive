@@ -53,8 +53,8 @@ export function ProcurementTab({ projectId, viewCosts }: { projectId: string; vi
     try {
       const r = await api<{ created: { number: string }[]; skipped: { sku: string }[] }>(`/projects/${projectId}/procurement/generate`, { method: 'POST', body: { warehouseId: wh } });
       setGen(false);
-      setMsg([fill(t('pr_generated'), { n: r.created.length }), r.skipped.length ? fill(t('pr_skipped_no_supplier'), { items: r.skipped.map((s) => s.sku).join('، ') }) : ''].filter(Boolean).join(' '));
       await load();
+      setMsg([fill(t('pr_generated'), { n: r.created.length }), r.skipped.length ? fill(t('pr_skipped_no_supplier'), { items: r.skipped.map((s) => s.sku).join('، ') }) : ''].filter(Boolean).join(' '));
     } catch (e) { setGenErr(errorText(e, t)); }
   };
 
@@ -145,7 +145,7 @@ export function ProcurementTab({ projectId, viewCosts }: { projectId: string; vi
       </Modal>
       {dialog && <StockDialog mode={dialog} open onClose={() => setDialog(null)} projectId={projectId}
         returnable={returnable} initial={dialog === 'issue' ? issuable : undefined}
-        onDone={(m) => { setDialog(null); setMsg(m); void load(); }} />}
+        onDone={async (m) => { setDialog(null); await load(); setMsg(m); }} />}
     </div>
   );
 }

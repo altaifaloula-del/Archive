@@ -263,6 +263,28 @@ erDiagram
   SUPPLIER_PAYMENTS { text status "pending|approved|paid|rejected" uuid requested_by uuid approved_by "must differ" }
 ```
 
+## 5د. البوابات والضمان والصيانة وطلبات التسعير ✅ (المرحلة 10، الترحيل 012)
+
+```mermaid
+erDiagram
+  CONTACTS ||--o{ MEMBERSHIPS : "portal login (kind customer|supplier, contact_id)"
+  PROJECTS ||--o{ FILES : "documents (versions by document_key)"
+  CONTACTS ||--o{ PORTAL_MESSAGES : "conversation"
+  PROJECTS ||--o{ CUSTOMER_APPROVALS : "measurements / quotation decisions (append-only)"
+  PROJECTS ||--o| WARRANTIES : "starts when the handover is signed"
+  PROJECTS ||--o{ MAINTENANCE_REQUESTS : "service"
+  MAINTENANCE_REQUESTS }o--o| INSTALLATION_JOBS : "visit"
+  MAINTENANCE_REQUESTS }o--o| INVOICES : "out-of-warranty draft invoice"
+  RFQS ||--|{ RFQ_LINES : items
+  RFQS ||--|{ RFQ_SUPPLIERS : invited
+  RFQ_SUPPLIERS ||--o{ RFQ_QUOTES : "price per line"
+  RFQS }o--o| PURCHASE_ORDERS : "award -> DRAFT order"
+  PURCHASE_ORDERS ||--o{ PO_ACKNOWLEDGEMENTS : "supplier confirms (append-only)"
+  FILES { bytea data text sha256 bool visible_to_portal text uploaded_via "staff|portal" uuid document_key int version }
+  MAINTENANCE_REQUESTS { text number text status "open|scheduled|resolved|closed|cancelled" bool under_warranty int rating "1-5, once" }
+  RFQS { text number text status "draft|sent|closed|cancelled" }
+```
+
 ## 6. الاعتمادات والذكاء الاصطناعي والتكامل
 
 ```mermaid

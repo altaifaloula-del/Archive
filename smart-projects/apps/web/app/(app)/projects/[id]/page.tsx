@@ -7,6 +7,8 @@ import { QuotationsTab } from '@/components/quote/QuotationsTab';
 import { ProcurementTab } from '@/components/stock/ProcurementTab';
 import { ExecutionTab } from '@/components/exec/ExecutionTab';
 import { FinanceTab } from '@/components/fin/FinanceTab';
+import { DocumentsTab } from '@/components/service/DocumentsTab';
+import { ServiceTab } from '@/components/service/ServiceTab';
 import { Gantt } from '@/components/project/Gantt';
 import { Kanban } from '@/components/project/Kanban';
 import { SectorFields } from '@/components/project/SectorFields';
@@ -18,7 +20,7 @@ import { errorText, fill, fmtDate, fmtDay, fmtMoney, TKey, useI18n } from '@/lib
 import { useSession } from '@/lib/session';
 import { Member, ProjectDetail, ProjectStatus, statusTone, Task, TaskStatus } from '@/lib/types';
 
-type Tab = 'overview' | 'kanban' | 'gantt' | 'measurements' | 'quotations' | 'procurement' | 'execution' | 'finance' | 'history';
+type Tab = 'overview' | 'kanban' | 'gantt' | 'measurements' | 'quotations' | 'procurement' | 'execution' | 'finance' | 'service' | 'documents' | 'history';
 
 export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
@@ -95,12 +97,16 @@ export default function ProjectPage() {
         ...(p.rights.viewProcurement ? [{ key: 'procurement' as Tab, label: t('tab_procurement') }] : []),
         ...(p.rights.viewExecution ? [{ key: 'execution' as Tab, label: t('tab_execution') }] : []),
         ...(p.rights.viewFinance ? [{ key: 'finance' as Tab, label: t('tab_finance') }] : []),
+        ...(p.rights.viewService ? [{ key: 'service' as Tab, label: t('tab_service') }] : []),
+        ...(p.rights.viewDocuments ? [{ key: 'documents' as Tab, label: t('tab_documents') }] : []),
         { key: 'overview', label: t('tab_overview') }, { key: 'history', label: t('tab_history') },
       ]} />
 
       {tab === 'measurements' && <MeasurementsTab projectId={p.id} />}
       {tab === 'quotations' && <QuotationsTab projectId={p.id} />}
       {tab === 'finance' && <FinanceTab projectId={p.id} />}
+      {tab === 'service' && <ServiceTab projectId={p.id} />}
+      {tab === 'documents' && <DocumentsTab projectId={p.id} />}
       {tab === 'execution' && <ExecutionTab projectId={p.id} siteAddress={p.site_address} />}
       {tab === 'procurement' && <ProcurementTab projectId={p.id} viewCosts={p.rights.viewCosts} />}
 

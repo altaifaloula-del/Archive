@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { ContactFields, ContactForm, issuesToMap } from '@/components/ContactFields';
 import { Icon } from '@/components/icons';
+import { PortalAccessCard, SupplierPerformanceCard } from '@/components/service/PortalAccessCard';
 import { Alert, Badge, Button, Card, Empty, Field, Input, Modal, PageHeader, Select, Textarea } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorText, fmtDate, TKey, useI18n } from '@/lib/i18n';
@@ -90,6 +91,8 @@ export default function ContactPage() {
               ))}</ul>
             )}
           </Card>
+          {(c.kind === 'customer' || c.kind === 'supplier') && canAny('users.view') && <PortalAccessCard contactId={c.id} email={c.email} name={c.name} />}
+          {c.kind === 'supplier' && canAny('procurement.view', 'purchase_orders.view') && <SupplierPerformanceCard contactId={c.id} />}
         </div>
 
         <Card title={t('interactions')}>
