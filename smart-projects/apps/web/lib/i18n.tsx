@@ -2,11 +2,12 @@
 import { createContext, ReactNode, useCallback, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { arProjects, enProjects } from './i18n-projects';
 import { dirOf, Locale, LOCALE_COOKIE } from './locale';
 
 export type { Locale } from './locale';
 
-const ar = {
+const arBase = {
   app_name: 'سمارت بروجكتس',
   app_tagline: 'منظومة إدارة المشاريع الذكية',
   // auth
@@ -174,9 +175,7 @@ const ar = {
   err_last_admin: 'يجب أن يبقى مدير واحد نشط على الأقل',
 };
 
-type Dict = typeof ar;
-
-const en: Dict = {
+const enBase: typeof arBase = {
   app_name: 'SMART PROJECTS',
   app_tagline: 'Smart project management ecosystem',
   login_title: 'Sign in',
@@ -333,6 +332,10 @@ const en: Dict = {
   err_last_admin: 'At least one active administrator must remain',
 };
 
+const ar = { ...arBase, ...arProjects };
+type Dict = typeof ar;
+const en: Dict = { ...enBase, ...enProjects };
+
 export const dictionaries: Record<Locale, Dict> = { ar, en };
 export type TKey = keyof Dict;
 
@@ -349,6 +352,7 @@ export const moduleLabels: Record<string, [string, string]> = {
   companies: ['الشركات', 'Companies'], branches: ['الفروع', 'Branches'], memberships: ['العضويات', 'Memberships'],
   role_assignments: ['إسناد الأدوار', 'Role assignments'], role_permissions: ['صلاحيات الأدوار', 'Role permissions'],
   project_types: ['أنواع المشاريع', 'Project types'], tenants: ['الجهة', 'Organisation'],
+  contact_interactions: ['سجل التواصل', 'Communication log'],
 };
 export const actionLabels: Record<string, [string, string]> = {
   insert: ['إضافة', 'Created'], update: ['تعديل', 'Updated'], delete: ['حذف', 'Deleted'], login: ['تسجيل دخول', 'Signed in'],
@@ -385,3 +389,16 @@ export function errorText(e: unknown, t: (k: TKey) => string): string {
 
 export const fmtDate = (d: string | Date, l: Locale) =>
   new Intl.DateTimeFormat(l === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
+
+/** Fills {placeholders} in a translated string. */
+export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+
+export const fmtDay = (d: string | null | undefined, l: Locale) =>
+  d ? new Intl.DateTimeFormat(l === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(d.length === 10 ? d + 'T00:00:00Z' : d)) : '—';
+
+export const fmtMoney = (v: string | number | null | undefined, l: Locale, currency = 'SAR') =>
+  v == null ? '—' : new Intl.NumberFormat(l === 'ar' ? 'ar-SA-u-nu-latn' : 'en-SA', { style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(v));
+
+/** Today in Riyadh as YYYY-MM-DD (matches the server's business day). */
+export const todayIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());

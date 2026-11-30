@@ -69,8 +69,9 @@ test('admin signs in to the Arabic dashboard; sidebar sits on the right', async 
   assert.match(await admin.locator('.page-header h1').textContent(), /مرحباً/);
   const box = await admin.locator('.sidebar').boundingBox();
   assert.ok(box.x > 1000, `sidebar x=${box.x}`);
-  const kpis = await admin.locator('.kpi-value').allTextContents();
-  assert.deepEqual(kpis.slice(0, 2), ['1', '1'], 'one company and one branch from provisioning');
+  const kpi = (label) => admin.locator('.kpi', { hasText: label }).locator('.kpi-value').textContent();
+  assert.equal(await kpi('الشركات'), '1', 'one company from provisioning');
+  assert.equal(await kpi('الفروع'), '1', 'one branch from provisioning');
   await admin.getByText('خطوات الإعداد').waitFor();
   await shot(admin, 'dashboard-ar');
 });
@@ -127,7 +128,8 @@ test('invite a technician; the temporary password is shown once', async () => {
 test('the technician only sees what the role allows', async () => {
   const p = await newPage();
   await login(p, 'tech@curtains.example.test', techPassword);
-  assert.equal(await p.locator('.nav-group-label').count(), 0, 'no settings group');
+  assert.equal(await p.locator('a[href^="/settings"]').count(), 0, 'no settings links');
+  await p.locator('.nav-link[href="/my-tasks"]').waitFor();
   assert.equal(await p.locator('a[href="/settings/users"]').count(), 0);
   await p.goto(`${BASE}/settings/users`);
   await p.locator('.alert-danger').waitFor();

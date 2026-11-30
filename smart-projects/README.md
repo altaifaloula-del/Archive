@@ -10,8 +10,9 @@
 |---|---|
 | 0 — التدقيق والهوية | ✅ [`docs/00-audit-report.md`](docs/00-audit-report.md) · [`brand/`](brand/BRAND.md) |
 | 1 — المعمارية وقاعدة البيانات | ✅ [المعمارية](docs/01-architecture.md) · [ERD](docs/02-erd.md) · [الصلاحيات](docs/03-rbac-matrix.md) |
-| 2 — المنصة الأساسية | ✅ [التقرير](docs/04-phase-2-report.md) · [دليل التشغيل](docs/05-operations-guide.md) · [API](docs/openapi.json) — 69 اختباراً ناجحاً |
-| 3 — CRM والمشاريع | التالية |
+| 2 — المنصة الأساسية | ✅ [التقرير](docs/04-phase-2-report.md) · [دليل التشغيل](docs/05-operations-guide.md) · [API](docs/openapi.json) |
+| 3 — CRM والمشاريع | ✅ [التقرير](docs/06-phase-3-report.md) — جهات الاتصال، المشاريع بمراحل الستائر، Kanban، Gantt |
+| 4 — محرك القياسات | التالية |
 
 <p align="center"><img src="docs/screenshots/dashboard-ar.png" alt="لوحة التحكم بالعربية" width="720"></p>
 

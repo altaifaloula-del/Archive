@@ -7,9 +7,17 @@ import { TKey, useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { Icon } from './icons';
 
-interface NavItem { href: string; label: TKey; icon: string; perms?: string[] }
+interface NavItem { href: string; label: TKey; icon: string; perms?: string[]; anyScope?: boolean }
 const NAV: { group?: TKey; items: NavItem[] }[] = [
   { items: [{ href: '/', label: 'nav_dashboard', icon: 'dashboard', perms: ['dashboard.view'] }] },
+  {
+    group: 'nav_work',
+    items: [
+      { href: '/projects', label: 'nav_projects', icon: 'folder', perms: ['projects.view'], anyScope: true },
+      { href: '/my-tasks', label: 'nav_my_tasks', icon: 'checklist' },
+      { href: '/contacts', label: 'nav_contacts', icon: 'contact', perms: ['contacts.view'], anyScope: true },
+    ],
+  },
   {
     group: 'nav_settings',
     items: [
@@ -28,7 +36,7 @@ const COLLAPSE_KEY = 'sp.sidebar.collapsed';
 
 export function Shell({ children }: { children: ReactNode }) {
   const { t, locale, setLocale } = useI18n();
-  const { me, can } = useSession();
+  const { me, can, canAny } = useSession();
   const path = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -67,7 +75,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <nav>
           {NAV.map((g, i) => {
-            const items = g.items.filter((it) => !it.perms || can(...it.perms));
+            const items = g.items.filter((it) => !it.perms || (it.anyScope ? canAny(...it.perms) : can(...it.perms)));
             if (!items.length) return null;
             return (
               <div className="nav-group" key={i}>

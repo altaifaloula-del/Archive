@@ -135,7 +135,7 @@ export class AuthController {
          WHERE ra.membership_id = $1 ORDER BY 1`, [ctx.membershipId])).rows;
       const tenants = (await this.db.query('SELECT tenant_id id, tenant_name name FROM sp.auth_lookup($1)', [user.email])).rows;
       return {
-        user, tenant, kind: ctx.kind, tenants,
+        user, tenant, kind: ctx.kind, tenants, membershipId: ctx.membershipId,
         roles: [...new Set(grants.map((g) => g.role))],
         permissions: [...new Set(grants.filter((g) => g.scope_type === 'tenant').map((g) => g.key))],
         scopedPermissions: grants.filter((g) => g.scope_type !== 'tenant')

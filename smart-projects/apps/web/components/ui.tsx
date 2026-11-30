@@ -71,11 +71,34 @@ export function Modal({ open, title, onClose, children, footer }:
   );
 }
 
-export function Kpi({ label, value, icon }: { label: string; value: number | string; icon: string }) {
+export function Kpi({ label, value, icon, compact }: { label: string; value: number | string; icon: string; compact?: boolean }) {
   return (
-    <div className="kpi">
+    <div className={`kpi ${compact ? 'kpi-compact' : ''}`}>
       <span className="kpi-icon"><Icon name={icon} /></span>
       <div><div className="kpi-value">{value}</div><div className="kpi-label">{label}</div></div>
     </div>
   );
 }
+
+export function ProgressBar({ value, label }: { value: number; label?: string }) {
+  const v = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <div className="progress" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+      <span style={{ width: `${v}%` }} /><b className="num">{v}%</b>
+    </div>
+  );
+}
+
+export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: string }[]; value: T; onChange: (k: T) => void }) {
+  return (
+    <div className="tabs" role="tablist">
+      {tabs.map((x) => (
+        <button key={x.key} type="button" role="tab" aria-selected={value === x.key} className={value === x.key ? 'active' : ''}
+          onClick={() => onChange(x.key)}>{x.label}</button>
+      ))}
+    </div>
+  );
+}
+
+export const Textarea = (p: import('react').TextareaHTMLAttributes<HTMLTextAreaElement>) =>
+  <textarea {...p} className={`input ${p.className ?? ''}`} rows={p.rows ?? 3} />;

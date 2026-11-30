@@ -9,7 +9,10 @@ import { useSession } from '@/lib/session';
 
 interface Summary {
   organisation: { companies: number; branches: number; active_staff: number; project_types: number };
-  projectsByStatus?: { status: string; n: number }[];
+  projects?: { active: number; late: number; on_hold: number; closed_this_month: number };
+  projectsByStage?: { type_key: string; stage_key: string; name_ar: string | null; name_en: string | null; n: number }[];
+  myTasks: { open: number; overdue: number; due_today: number };
+  followUps?: { overdue: number; next_24h: number };
   recentActivity?: { id: number; occurred_at: string; action: string; entity: string; actor_name: string | null }[];
 }
 
@@ -47,6 +50,12 @@ export default function Dashboard() {
       {s && (
         <div className="stack">
           <div className="grid grid-kpi">
+            {s.projects && <Link href="/projects" className="kpi-link"><Kpi icon="folder" label={t('kpi_active_projects')} value={s.projects.active} /></Link>}
+            {s.projects && <Link href="/projects?late=true" className={`kpi-link ${s.projects.late ? 'kpi-alert' : ''}`}><Kpi icon="alert" label={t('kpi_late_projects')} value={s.projects.late} /></Link>}
+            <Link href="/my-tasks" className="kpi-link"><Kpi icon="checklist" label={t('kpi_my_open_tasks')} value={s.myTasks.open} /></Link>
+            <Link href="/my-tasks" className={`kpi-link ${s.myTasks.overdue ? 'kpi-alert' : ''}`}><Kpi icon="calendar" label={t('kpi_my_overdue')} value={s.myTasks.overdue} /></Link>
+          </div>
+          <div className="grid grid-kpi">
             <Kpi icon="building" label={t('kpi_companies')} value={s.organisation.companies} />
             <Kpi icon="branch" label={t('kpi_branches')} value={s.organisation.branches} />
             <Kpi icon="users" label={t('kpi_staff')} value={s.organisation.active_staff} />
@@ -66,10 +75,29 @@ export default function Dashboard() {
                 </ul>
               </Card>
             )}
-            {s.projectsByStatus && (
-              <Card title={t('projects_by_status')}>
-                {s.projectsByStatus.length === 0 ? <Empty>{t('no_projects_yet')}</Empty> : (
-                  <ul className="checklist">{s.projectsByStatus.map((p) => <li key={p.status} className="spread"><span>{p.status}</span><strong className="num">{p.n}</strong></li>)}</ul>
+            {s.projectsByStage && (
+              <Card title={t('projects_by_stage')} actions={<Link className="small" href="/projects">{t('nav_projects')}</Link>}>
+                {s.projectsByStage.length === 0 ? <Empty>{t('no_projects')}</Empty> : (
+                  <ul className="stage-bars">{(() => {
+                    const max = Math.max(...s.projectsByStage!.map((x) => x.n));
+                    return s.projectsByStage!.map((x) => (
+                      <li key={x.type_key + x.stage_key}>
+                        <span>{(locale === 'ar' ? x.name_ar : x.name_en) ?? x.stage_key}</span>
+                        <span className="bar"><span style={{ width: `${(x.n / max) * 100}%` }} /></span>
+                        <strong className="num">{x.n}</strong>
+                      </li>
+                    ));
+                  })()}</ul>
+                )}
+              </Card>
+            )}
+            {s.followUps && (
+              <Card title={t('follow_ups_due')} actions={<Link className="small" href="/contacts">{t('nav_contacts')}</Link>}>
+                {s.followUps.overdue + s.followUps.next_24h === 0 ? <Empty>{t('no_follow_ups')}</Empty> : (
+                  <ul className="checklist">
+                    <li className="spread"><span className="text-danger">{t('overdue')}</span><strong className="num">{s.followUps.overdue}</strong></li>
+                    <li className="spread"><span>24h</span><strong className="num">{s.followUps.next_24h}</strong></li>
+                  </ul>
                 )}
               </Card>
             )}

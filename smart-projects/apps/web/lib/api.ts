@@ -25,6 +25,7 @@ export interface Me {
   tenant: { id: string; name: string; plan: string };
   tenants: { id: string; name: string }[];
   kind: 'staff' | 'customer' | 'supplier';
+  membershipId: string;
   roles: string[];
   permissions: string[];
   scopedPermissions: { key: string; scopeType: string; scopeId: string }[];
