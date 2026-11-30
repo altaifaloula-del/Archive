@@ -53,6 +53,15 @@ export class DashboardController {
                   count(*) FILTER (WHERE status = 'checked_out' AND due_back_at < sp.today())::int overdue
            FROM sp.samples`)).rows[0];
       }
+      if (await anyScope('quotations.view')) {
+        out.quotations = (await c.query(
+          `SELECT count(*) FILTER (WHERE v.status = 'pending_approval')::int pending_approval,
+                  count(*) FILTER (WHERE v.status = 'sent' AND q.valid_until >= sp.today())::int sent,
+                  count(*) FILTER (WHERE v.status = 'sent' AND q.valid_until < sp.today())::int expired,
+                  coalesce(sum(v.total) FILTER (WHERE v.status = 'sent' AND q.valid_until >= sp.today()), 0)::text sent_value
+           FROM sp.quotations q JOIN sp.quotation_versions v ON v.quotation_id = q.id
+           WHERE v.status IN ('pending_approval','sent') AND sp.can_project('quotations.view', q.project_id)`)).rows[0];
+      }
       if (await can('audit_log.view')) {
         out.recentActivity = (await c.query(
           `SELECT a.id, a.occurred_at, a.action, a.entity, u.full_name AS actor_name

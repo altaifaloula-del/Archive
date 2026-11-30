@@ -12,6 +12,7 @@ import { CatalogController } from './catalog/catalog.controller';
 import { SamplesController } from './catalog/samples.controller';
 import { ContactsController } from './contacts/contacts.controller';
 import { MeasurementsController } from './measurements/measurements.controller';
+import { QuotationsController } from './quotations/quotations.controller';
 import { ProjectsController } from './projects/projects.controller';
 import { TasksController } from './tasks/tasks.controller';
 import { SessionGuard } from './auth/session.guard';
@@ -28,7 +29,7 @@ import { UsersController } from './users/users.controller';
   imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: () => config.apiRateLimit }])],
   controllers: [AuthController, OrgController, UsersController, RolesController, AuditController, ProjectTypesController,
     DashboardController, ContactsController, ProjectsController, TasksController, MeasurementsController,
-    CatalogController, SamplesController],
+    CatalogController, SamplesController, QuotationsController],
   providers: [
     Db,
     { provide: APP_GUARD, useClass: ThrottlerGuard }, // runs first: rate limit before any DB work
@@ -43,7 +44,7 @@ export function openApiDocument(app: INestApplication): OpenAPIObject {
     .setTitle('SMART PROJECTS API')
     .setDescription('Standalone project-management platform. Session cookie `sp_session`; state-changing requests '
       + 'must send header `X-SP-CSRF: 1`. All data is scoped to the tenant of the session.')
-    .setVersion('0.5.0')
+    .setVersion('0.6.0')
     .addCookieAuth('sp_session')
     .build();
   return SwaggerModule.createDocument(app, doc);

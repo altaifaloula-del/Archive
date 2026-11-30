@@ -102,7 +102,7 @@ describe('projects', () => {
     assert.equal(d.type.stages.length, 11);
     assert.equal(d.client.name, 'أبو فهد العتيبي');
     assert.equal(d.late, true, 'due yesterday');
-    assert.deepEqual(d.rights, { editProject: true, approve: true, createTask: true, editTask: true, deleteTask: true, viewMeasurements: true });
+    assert.deepEqual(d.rights, { editProject: true, approve: true, createTask: true, editTask: true, deleteTask: true, viewMeasurements: true, viewQuotations: true });
 
     const late = ok(await admin.get('/projects?late=true'));
     assert.deepEqual(late.map((p: any) => p.code), [S.villa.code]);
