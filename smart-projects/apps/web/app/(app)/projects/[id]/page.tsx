@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { MeasurementsTab } from '@/components/measure/MeasurementsTab';
+import { QuotationsTab } from '@/components/quote/QuotationsTab';
 import { Gantt } from '@/components/project/Gantt';
 import { Kanban } from '@/components/project/Kanban';
 import { SectorFields } from '@/components/project/SectorFields';
@@ -14,7 +15,7 @@ import { errorText, fill, fmtDate, fmtDay, fmtMoney, TKey, useI18n } from '@/lib
 import { useSession } from '@/lib/session';
 import { Member, ProjectDetail, ProjectStatus, statusTone, Task, TaskStatus } from '@/lib/types';
 
-type Tab = 'overview' | 'kanban' | 'gantt' | 'measurements' | 'history';
+type Tab = 'overview' | 'kanban' | 'gantt' | 'measurements' | 'quotations' | 'history';
 
 export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
@@ -87,10 +88,12 @@ export default function ProjectPage() {
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
         { key: 'kanban', label: t('tab_kanban') }, { key: 'gantt', label: t('tab_gantt') },
         ...(p.rights.viewMeasurements ? [{ key: 'measurements' as Tab, label: t('tab_measurements') }] : []),
+        ...(p.rights.viewQuotations ? [{ key: 'quotations' as Tab, label: t('tab_quotations') }] : []),
         { key: 'overview', label: t('tab_overview') }, { key: 'history', label: t('tab_history') },
       ]} />
 
       {tab === 'measurements' && <MeasurementsTab projectId={p.id} />}
+      {tab === 'quotations' && <QuotationsTab projectId={p.id} />}
 
       {tab === 'kanban' && (
         <Card>

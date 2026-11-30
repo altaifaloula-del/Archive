@@ -95,6 +95,27 @@ export class QuotationsController {
   private stripLine(l: any, cost: boolean) { if (cost) return l; const { unit_cost: _u, ...rest } = l; return rest; }
 
   // ---- read ----
+  @Get('quotations')
+  @RequireAnyScope('quotations.view')
+  @ApiOperation({ summary: 'Latest version of every quotation on projects the user can see; filter by status (expired = sent and past validity).' })
+  listAll(@Ctx() ctx: RequestContext, @Query() raw: unknown) {
+    const f = parse(z.object({ status: z.enum(['draft', 'pending_approval', 'approved', 'sent', 'expired', 'accepted', 'rejected']).optional() }), raw ?? {});
+    return this.db.tx(ctx, async (c) => {
+      const cost = await this.seeCost(c, ctx);
+      const rows = (await c.query(
+        `SELECT q.id, q.number, q.title, to_char(q.valid_until, 'YYYY-MM-DD') AS valid_until, q.created_at, p.id AS project_id, p.code AS project_code,
+                p.name AS project_name, ct.name AS client_name, v.version, v.status, v.total, v.margin_pct, v.cost,
+                (v.status = 'sent' AND q.valid_until < sp.today()) AS expired
+         FROM sp.quotations q JOIN sp.projects p ON p.id = q.project_id LEFT JOIN sp.contacts ct ON ct.id = coalesce(q.client_contact_id, p.client_contact_id)
+         JOIN LATERAL (SELECT * FROM sp.quotation_versions x WHERE x.quotation_id = q.id ORDER BY x.version DESC LIMIT 1) v ON true
+         WHERE sp.can_project('quotations.view', q.project_id)
+           AND ($1::text IS NULL OR ($1 = 'expired' AND v.status = 'sent' AND q.valid_until < sp.today())
+                OR ($1 = 'sent' AND v.status = 'sent' AND q.valid_until >= sp.today()) OR ($1 NOT IN ('sent','expired') AND v.status = $1))
+         ORDER BY q.created_at DESC LIMIT 500`, [f.status ?? null])).rows;
+      return rows.map((r) => this.stripVersion(r, cost));
+    });
+  }
+
   @Get('projects/:id/quotations')
   @RequireAnyScope('quotations.view')
   list(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) projectId: string) {

@@ -233,6 +233,11 @@ describe('workflow', () => {
     assert.equal(ok(await estimator.get(`/quotations/${e.id}`)).quotation.expired, true);
     assert.equal(ok(await estimator.get(`/projects/${S.project}/quotations`)).find((x: any) => x.id === e.id).expired, true);
     assert.equal(ok(await executive.get('/dashboard/summary')).quotations.expired, 1);
+    const all = ok(await executive.get('/quotations?status=expired'));
+    assert.deepEqual(all.map((x: any) => x.id), [e.id]);
+    assert.equal(all[0].client_name, 'أبو فهد');
+    assert.ok(ok(await designer.get('/quotations')).every((x: any) => !('cost' in x)));
+    assert.equal((await executive.get('/quotations?status=bogus')).status, 400);
     assert.equal((await estimator.patch(`/quotations/${e.id}`).send({ title: 'x' })).status, 409, 'sent quotations are locked');
   });
 });

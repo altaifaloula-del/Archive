@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Card, Empty, Kpi, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
-import { actionLabels, errorText, fmtDate, moduleLabels, TKey, useI18n } from '@/lib/i18n';
+import { actionLabels, errorText, fmtDate, fmtMoney, moduleLabels, TKey, useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 
 interface Summary {
@@ -14,6 +14,7 @@ interface Summary {
   myTasks: { open: number; overdue: number; due_today: number };
   followUps?: { overdue: number; next_24h: number };
   samples?: { out: number; overdue: number };
+  quotations?: { pending_approval: number; sent: number; expired: number; sent_value: string };
   recentActivity?: { id: number; occurred_at: string; action: string; entity: string; actor_name: string | null }[];
 }
 
@@ -55,6 +56,9 @@ export default function Dashboard() {
             {s.projects && <Link href="/projects?late=true" className={`kpi-link ${s.projects.late ? 'kpi-alert' : ''}`}><Kpi icon="alert" label={t('kpi_late_projects')} value={s.projects.late} /></Link>}
             <Link href="/my-tasks" className="kpi-link"><Kpi icon="checklist" label={t('kpi_my_open_tasks')} value={s.myTasks.open} /></Link>
             <Link href="/my-tasks" className={`kpi-link ${s.myTasks.overdue ? 'kpi-alert' : ''}`}><Kpi icon="calendar" label={t('kpi_my_overdue')} value={s.myTasks.overdue} /></Link>
+            {s.quotations && <Link href="/quotations?status=pending_approval" className={`kpi-link ${s.quotations.pending_approval ? 'kpi-alert' : ''}`}><Kpi icon="quote" label={t('kpi_quotes_pending')} value={s.quotations.pending_approval} /></Link>}
+            {s.quotations && <Link href="/quotations?status=sent" className="kpi-link"><Kpi icon="coins" label={`${t('kpi_quotes_sent')} · ${fmtMoney(s.quotations.sent_value, locale)}`} value={s.quotations.sent} /></Link>}
+            {s.quotations && s.quotations.expired > 0 && <Link href="/quotations?status=expired" className="kpi-link kpi-alert"><Kpi icon="alert" label={t('kpi_quotes_expired')} value={s.quotations.expired} /></Link>}
             {s.samples && <Link href="/samples" className={`kpi-link ${s.samples.overdue ? 'kpi-alert' : ''}`}><Kpi icon="tag" label={s.samples.overdue ? t('kpi_samples_overdue') : t('kpi_samples_out')} value={s.samples.overdue || s.samples.out} /></Link>}
           </div>
           <div className="grid grid-kpi">

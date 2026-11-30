@@ -155,30 +155,43 @@ erDiagram
   }
 ```
 
-## 4. الكتالوج ✅ (item_categories, items, item_price_history, samples, sample_movements) والتسعير (المرحلة 6)
+## 4. الكتالوج ✅ (item_categories, items, item_price_history, samples, sample_movements) والتسعير ✅ (المرحلة 6، الترحيل 008)
 
 ```mermaid
 erDiagram
   ITEM_CATEGORIES ||--o{ ITEMS : groups
-  ITEMS ||--o{ ITEM_VARIANTS : "color/size"
-  ITEMS ||--o{ SUPPLIER_PRICES : "priced by"
-  UNITS ||--o{ ITEMS : "measured in"
+  ITEMS ||--o{ ITEM_PRICE_HISTORY : "price changes"
   PROJECTS ||--o{ QUOTATIONS : has
-  QUOTATIONS ||--o{ QUOTATION_VERSIONS : versioned
+  MEASUREMENT_APPROVALS ||--o{ QUOTATIONS : "quantities from (measurement_version)"
+  QUOTATIONS ||--|{ QUOTATION_VERSIONS : versioned
   QUOTATION_VERSIONS ||--o{ QUOTATION_LINES : contains
-  QUOTATION_LINES }o--|| ITEMS : prices
-  QUOTATION_LINES }o--o| MEASUREMENTS : "qty from"
-  QUOTATION_LINES {
-    numeric qty
-    numeric unit_cost
-    numeric waste_pct
-    numeric labor
-    numeric install
+  QUOTATION_LINES }o--o| ITEMS : prices
+  QUOTATION_LINES }o--o| OPENINGS : "opening_ref (snapshot id)"
+  TENANTS ||--o| PRICING_SETTINGS : "service rates"
+  QUOTATIONS { text number "Q-YYYY-NNNN" date valid_until int measurement_version }
+  QUOTATION_VERSIONS {
+    text status "draft|pending_approval|approved|sent|accepted|rejected|superseded"
+    numeric discount_pct
+    numeric subtotal "computed in SQL"
+    numeric vat
+    numeric total
+    numeric cost
     numeric margin_pct
-    numeric discount
-    numeric tax_rate
+    jsonb vat_breakdown
+  }
+  QUOTATION_LINES {
+    text kind "material|service|installation|transport|other"
+    numeric quantity "3 decimals"
+    numeric unit_price
+    numeric discount_pct
+    numeric vat_rate
+    numeric unit_cost
+    numeric net "generated"
   }
 ```
+
+- الإجماليات تحسبها قاعدة البيانات (`sp.quotation_recalc`) بعد كل تغيير في البنود أو الخصم، وتطابق محرك TypeScript في `packages/measure/src/pricing.ts` هللةً بهللة.
+- محتوى الإصدار مقفل بعد خروجه من المسودة (trigger)، والإصدارات لا تُحذف (لا صلاحية DELETE لدور التطبيق).
 
 ## 5. المشتريات والمخزون والتنفيذ والمالية
 

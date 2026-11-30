@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { arCatalog, enCatalog } from './i18n-catalog';
 import { arMeasure, enMeasure } from './i18n-measure';
 import { arProjects, enProjects } from './i18n-projects';
+import { arQuote, enQuote } from './i18n-quote';
 import { dirOf, Locale, LOCALE_COOKIE } from './locale';
 
 export type { Locale } from './locale';
@@ -334,9 +335,9 @@ const enBase: typeof arBase = {
   err_last_admin: 'At least one active administrator must remain',
 };
 
-const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog };
+const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote };
 type Dict = typeof ar;
-const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog };
+const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote };
 
 export const dictionaries: Record<Locale, Dict> = { ar, en };
 export type TKey = keyof Dict;
@@ -357,6 +358,8 @@ export const moduleLabels: Record<string, [string, string]> = {
   contact_interactions: ['سجل التواصل', 'Communication log'],
   sites: ['المواقع', 'Sites'], floors: ['الطوابق', 'Floors'], rooms: ['الغرف', 'Rooms'], openings: ['الفتحات', 'Openings'],
   measurement_sets: ['حالة القياسات', 'Measurement status'],
+  quotation_versions: ['إصدارات العروض', 'Quotation versions'],
+  quotation_lines: ['بنود العروض', 'Quotation lines'], pricing_settings: ['إعدادات التسعير', 'Pricing settings'],
   items: ['الأصناف', 'Items'], item_categories: ['تصنيفات الأصناف', 'Item categories'], samples: ['العينات', 'Samples'],
 };
 export const actionLabels: Record<string, [string, string]> = {
