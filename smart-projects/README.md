@@ -12,7 +12,8 @@
 | 1 — المعمارية وقاعدة البيانات | ✅ [المعمارية](docs/01-architecture.md) · [ERD](docs/02-erd.md) · [الصلاحيات](docs/03-rbac-matrix.md) |
 | 2 — المنصة الأساسية | ✅ [التقرير](docs/04-phase-2-report.md) · [دليل التشغيل](docs/05-operations-guide.md) · [API](docs/openapi.json) |
 | 3 — CRM والمشاريع | ✅ [التقرير](docs/06-phase-3-report.md) — جهات الاتصال، المشاريع بمراحل الستائر، Kanban، Gantt |
-| 4 — محرك القياسات | التالية |
+| 4 — محرك القياسات | ✅ [التقرير](docs/08-phase-4-report.md) · [قواعد الحساب](docs/07-curtain-calculation-rules.md) · [نموذج PDF](docs/samples/measurement-sheet-ar.pdf) |
+| 5 — الكتالوج والعينات | التالية |
 
 <p align="center"><img src="docs/screenshots/dashboard-ar.png" alt="لوحة التحكم بالعربية" width="720"></p>
 
@@ -21,6 +22,7 @@
 ```
 apps/api/         واجهة البرمجة (NestJS): الدخول، الجلسات، MFA، الصلاحيات، الإدارة
 apps/web/         الواجهة (Next.js): عربي/إنجليزي، RTL/LTR، متجاوبة
+packages/measure/ محرك القياسات (الوحدات، الستائر، الرول، هندسة الغرف) — مشترك بين الخادم والواجهة
 db/migrations/    مخطط PostgreSQL مع عزل الجهات (RLS) + سكربت التراجع
 db/tests/         اختبارات قاعدة البيانات
 e2e/              اختبارات المتصفح للنظام كاملاً

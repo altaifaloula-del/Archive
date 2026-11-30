@@ -2,6 +2,7 @@
 import { createContext, ReactNode, useCallback, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { arMeasure, enMeasure } from './i18n-measure';
 import { arProjects, enProjects } from './i18n-projects';
 import { dirOf, Locale, LOCALE_COOKIE } from './locale';
 
@@ -332,9 +333,9 @@ const enBase: typeof arBase = {
   err_last_admin: 'At least one active administrator must remain',
 };
 
-const ar = { ...arBase, ...arProjects };
+const ar = { ...arBase, ...arProjects, ...arMeasure };
 type Dict = typeof ar;
-const en: Dict = { ...enBase, ...enProjects };
+const en: Dict = { ...enBase, ...enProjects, ...enMeasure };
 
 export const dictionaries: Record<Locale, Dict> = { ar, en };
 export type TKey = keyof Dict;
@@ -353,6 +354,8 @@ export const moduleLabels: Record<string, [string, string]> = {
   role_assignments: ['إسناد الأدوار', 'Role assignments'], role_permissions: ['صلاحيات الأدوار', 'Role permissions'],
   project_types: ['أنواع المشاريع', 'Project types'], tenants: ['الجهة', 'Organisation'],
   contact_interactions: ['سجل التواصل', 'Communication log'],
+  sites: ['المواقع', 'Sites'], floors: ['الطوابق', 'Floors'], rooms: ['الغرف', 'Rooms'], openings: ['الفتحات', 'Openings'],
+  measurement_sets: ['حالة القياسات', 'Measurement status'],
 };
 export const actionLabels: Record<string, [string, string]> = {
   insert: ['إضافة', 'Created'], update: ['تعديل', 'Updated'], delete: ['حذف', 'Deleted'], login: ['تسجيل دخول', 'Signed in'],

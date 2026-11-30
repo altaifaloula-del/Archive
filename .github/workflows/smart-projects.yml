@@ -33,6 +33,8 @@ jobs:
       - run: npm audit --omit=dev
       - name: Build API and web
         run: npm run build
+      - name: Measurement engine tests (worked examples, property tests)
+        run: npm -w packages/measure test
       - name: Database tests (isolation, RBAC, audit, auth, rollback)
         run: npm run test:db
       - name: API unit and HTTP end-to-end tests

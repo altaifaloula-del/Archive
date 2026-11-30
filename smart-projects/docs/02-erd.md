@@ -127,7 +127,7 @@ erDiagram
   SURFACES ||--o{ OPENINGS : "doors/windows"
 ```
 
-## 3. القياسات والتصميم
+## 3. القياسات ✅ (sites → floors → rooms → openings، measurement_sets، measurement_approvals) والتصميم (المرحلة 5+)
 
 ```mermaid
 erDiagram

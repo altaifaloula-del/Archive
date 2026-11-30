@@ -433,3 +433,81 @@ fieldset:disabled .chip-toggle { cursor: default; opacity: .85; }
   .kpi-value { font-size: 22px; }
   .kpi-compact .kpi-value { font-size: 15px; white-space: normal; }
 }
+
+/* ================= Phase 4: measurements ================= */
+.plain-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 14px; }
+.advanced { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+.advanced summary { cursor: pointer; font-weight: 600; color: var(--navy-800); }
+.modal:has(.opening-form) { width: min(1180px, calc(100vw - 32px)); }
+.modal:has(.opening-form) .modal-body { max-height: 82vh; }
+/* Form beside the live result: what you type and what it means stay visible together. */
+.opening-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.calc-col { position: sticky; top: 0; }
+.calc-panel { display: grid; gap: 12px; background: #FAFBFD; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; }
+.calc-panel .alert { margin-bottom: 8px; }
+.calc-panel .opening-diagram { max-height: 260px; }
+@media (max-width: 900px) { .opening-layout { grid-template-columns: minmax(0, 1fr); } .calc-col { position: static; } }
+.result-list { font-size: 14px; }
+.result-list dd { font-weight: 600; color: var(--navy-900); }
+
+.opening-diagram { width: 100%; height: auto; display: block; color: var(--navy-800); font-family: var(--font-en); }
+.opening-diagram .wall { fill: #F3F1EC; }
+.opening-diagram .floor { stroke: none; }
+.opening-diagram .hatch { stroke: #C8C2B4; stroke-width: 6; }
+.opening-diagram .floor-line { stroke: var(--navy-800); stroke-width: 14; }
+.opening-diagram .opening { fill: #DCEAF5; stroke: var(--navy-800); stroke-width: 16; }
+.opening-diagram .mullion { stroke: var(--navy-800); stroke-width: 8; }
+.opening-diagram .curtain rect { fill: rgba(201, 162, 39, .28); stroke: var(--gold-600); stroke-width: 6; }
+.opening-diagram .blind rect { fill: rgba(28, 53, 96, .18); stroke: var(--navy-700); stroke-width: 6; }
+.opening-diagram .pleat { stroke: rgba(142, 108, 14, .45); stroke-width: 5; }
+.opening-diagram .track { stroke: var(--navy-950); stroke-width: 30; stroke-linecap: round; }
+.opening-diagram .dim line { stroke: currentColor; stroke-width: 7; }
+.opening-diagram .dim text { fill: currentColor; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 18; stroke-linejoin: round; }
+.opening-diagram .dim-gold { color: var(--gold-700); }
+.opening-diagram .floor-label { fill: var(--muted); }
+
+.measure-status { padding: 14px 16px; }
+.floor-block { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.floor-block:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+.floor-head h3 { font-size: 15px; color: var(--navy-800); }
+.room-block { background: #FAFBFD; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 10px; }
+.room-head { margin-bottom: 6px; }
+.openings-table td { vertical-align: top; }
+.openings-table .badge { margin-inline-start: 6px; }
+
+/* Printable measurement sheet (A4) */
+.sheet { max-width: 210mm; margin: 0 auto; background: var(--surface); padding: 12mm; box-shadow: var(--shadow); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--gold-500); padding-bottom: 8px; margin-bottom: 10px; }
+.sheet-head img { height: 44px; }
+.sheet-head h1 { font-size: 20px; text-align: end; }
+.sheet-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 16px; margin: 0 0 12px; font-size: 12px; }
+.sheet-facts dt { color: var(--muted); } .sheet-facts dd { margin: 0; font-weight: 600; }
+.sheet-room h2 { font-size: 14px; background: var(--navy-900); color: #fff; padding: 5px 8px; border-radius: 4px; margin: 12px 0 6px; }
+.sheet-room h2 small { color: var(--gold-100); font-weight: 400; }
+.sheet-opening { display: grid; grid-template-columns: 62mm minmax(0, 1fr); gap: 8px; border-bottom: 1px solid var(--line); padding: 6px 0; break-inside: avoid; }
+.sheet-opening h3 { font-size: 13px; margin: 0 0 4px; }
+.sheet-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.sheet-table th { text-align: start; color: var(--muted); font-weight: 500; padding: 2px 6px 2px 0; white-space: nowrap; width: 1%; }
+.sheet-table td { padding: 2px 6px 2px 0; }
+.sheet-totals { break-inside: avoid; margin-top: 10px; }
+.sheet-totals h2 { font-size: 14px; border-bottom: 2px solid var(--navy-900); padding-bottom: 4px; }
+.sheet-signatures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; font-size: 12px; break-inside: avoid; }
+.sig-line { border-bottom: 1px solid var(--ink); height: 28px; margin: 4px 0; }
+@media (max-width: 720px) { .sheet { padding: 12px; } .sheet-opening { grid-template-columns: minmax(0, 1fr); } .sheet-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff; }
+  .no-print, .topbar, .sidebar, .scrim { display: none !important; }
+  .content { padding: 0; max-width: none; }
+  .sheet { box-shadow: none; padding: 0; max-width: none; }
+  .sheet-room h2, .opening-diagram .wall, .opening-diagram .opening { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.sheet-diagram .opening-diagram { max-height: 70mm; margin-inline: auto; }
+/* Phone: keep the key result in view while the surveyor types. */
+.calc-sticky { display: none; }
+@media (max-width: 900px) {
+  .calc-sticky { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; position: sticky; bottom: -20px; z-index: 2;
+    margin-inline: -20px; padding: 10px 20px; background: var(--navy-900); color: #fff; font-size: 14px; }
+  .calc-sticky strong { color: var(--gold-500); font-size: 18px; }
+  .calc-sticky.is-error { background: var(--danger); }
+}
