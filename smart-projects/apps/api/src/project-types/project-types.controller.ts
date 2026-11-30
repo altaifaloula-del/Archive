@@ -35,10 +35,15 @@ export class ProjectTypesController {
   @ApiBody({ schema: jsonSchema(EnableBody) })
   async enable(@Ctx() ctx: RequestContext, @Body() raw: unknown) {
     const { templateKey } = parse(EnableBody, raw);
-    const row = await this.db.tx(ctx, async (c) => (await c.query(
-      `INSERT INTO sp.project_types (key, name_ar, name_en, default_stages, custom_fields_schema)
-       SELECT key, name_ar, name_en, default_stages, custom_fields_schema FROM sp.sector_templates WHERE key = $1
-       RETURNING *`, [templateKey])).rows[0]);
+    const row = await this.db.tx(ctx, async (c) => {
+      const r = (await c.query(
+        `INSERT INTO sp.project_types (key, name_ar, name_en, default_stages, custom_fields_schema)
+         SELECT key, name_ar, name_en, default_stages, custom_fields_schema FROM sp.sector_templates WHERE key = $1
+         RETURNING *`, [templateKey])).rows[0];
+      // Enabling curtains & furnishings also gives the catalogue its default categories.
+      if (r && templateKey === 'curtains_furnishings') await c.query('SELECT sp.seed_curtain_categories()');
+      return r;
+    });
     if (!row) throw new NotFoundException({ error: 'template_not_found' });
     return row;
   }

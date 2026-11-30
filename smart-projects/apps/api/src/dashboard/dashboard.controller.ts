@@ -47,6 +47,12 @@ export class DashboardController {
                   count(*) FILTER (WHERE follow_up_at >= now() AND follow_up_at < now() + interval '1 day')::int next_24h
            FROM sp.contact_interactions WHERE NOT follow_up_done AND follow_up_at IS NOT NULL AND created_by = sp.current_user_id()`)).rows[0];
       }
+      if (await anyScope('catalog.view')) {
+        out.samples = (await c.query(
+          `SELECT count(*) FILTER (WHERE status = 'checked_out')::int out,
+                  count(*) FILTER (WHERE status = 'checked_out' AND due_back_at < sp.today())::int overdue
+           FROM sp.samples`)).rows[0];
+      }
       if (await can('audit_log.view')) {
         out.recentActivity = (await c.query(
           `SELECT a.id, a.occurred_at, a.action, a.entity, u.full_name AS actor_name

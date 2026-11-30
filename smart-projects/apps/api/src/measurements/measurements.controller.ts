@@ -39,6 +39,9 @@ const OpeningBody = z.object({
   params: Params.default({}),
   source: z.enum(['manual', 'laser', 'camera', 'ar', 'lidar']).default('manual'),
   notes: optText(2000),
+  fabricItemId: z.uuid().optional().nullable(),
+  liningItemId: z.uuid().optional().nullable(),
+  trackItemId: z.uuid().optional().nullable(),
 });
 const SiteBody = z.object({ name: name(150), address: optText(300), notes: optText(2000) });
 const FloorBody = z.object({ name: name(100), level: z.number().int().min(-10).max(200).default(0) });
@@ -53,24 +56,66 @@ const NoteBody = z.object({ note: z.string().trim().max(1000).optional() });
 const OPENING_COLS: Record<string, string> = {
   label: 'label', kind: 'kind', product: 'product', widthMm: 'width_mm', heightMm: 'height_mm', mount: 'mount', lengthType: 'length_type',
   trackHeightMm: 'track_height_mm', sillHeightMm: 'sill_height_mm', quantity: 'quantity', params: 'params', source: 'source', notes: 'notes',
+  fabricItemId: 'fabric_item_id', liningItemId: 'lining_item_id', trackItemId: 'track_item_id',
 };
+
+/** Catalogue data used by measurements (never cost prices). */
+interface ItemRef {
+  id: string; sku: string; name_ar: string; name_en: string | null; kind: string; unit: string; fabric_width_mm: number | null;
+  pattern_repeat_mm: number | null; lining_type: 'standard' | 'blackout' | 'thermal' | null; color_name: string | null; color_hex: string | null;
+  sale_price: string; is_active: boolean;
+}
+const ITEM_REF_COLS = 'id, sku, name_ar, name_en, kind, unit, fabric_width_mm, pattern_repeat_mm, lining_type, color_name, color_hex, sale_price, is_active';
 
 interface OpeningRow {
   id: string; room_id: string; label: string; kind: string; product: 'curtain' | 'roller_blind'; width_mm: number; height_mm: number;
   mount: 'ceiling' | 'wall' | 'recess'; length_type: 'floor' | 'sill' | 'below_sill' | null; track_height_mm: number | null;
   sill_height_mm: number | null; quantity: number; params: Record<string, any>; source: string; notes: string | null; sort: number;
   updated_at: string; updated_by_name?: string | null;
+  fabric_item_id: string | null; lining_item_id: string | null; track_item_id: string | null;
+  fabric_item?: ItemRef | null; lining_item?: ItemRef | null; track_item?: ItemRef | null;
 }
 
+/** Engine input. A chosen catalogue fabric supplies width and repeat, a lining item its type — unless the opening overrides them. */
 const toInput = (o: OpeningRow): OpeningInput => ({
   product: o.product, widthMm: o.width_mm, heightMm: o.height_mm, mount: o.mount, lengthType: o.length_type ?? undefined,
-  trackHeightMm: o.track_height_mm, sillHeightMm: o.sill_height_mm, quantity: o.quantity, ...o.params,
+  trackHeightMm: o.track_height_mm, sillHeightMm: o.sill_height_mm, quantity: o.quantity,
+  ...(o.fabric_item?.fabric_width_mm ? { fabricWidthMm: o.fabric_item.fabric_width_mm } : {}),
+  ...(o.product === 'curtain' && o.fabric_item?.pattern_repeat_mm != null ? { patternRepeatMm: o.fabric_item.pattern_repeat_mm } : {}),
+  ...(o.product === 'curtain' && o.lining_item?.lining_type ? { lining: o.lining_item.lining_type } : {}),
+  ...o.params,
 });
+
+/** Quantity of each catalogue item the measurements need, in the item's own unit. */
+function byItem(rows: { o: OpeningRow; calc: CalcResult }[]) {
+  const acc = new Map<string, { item: ItemRef; mm: number; mm2: number; count: number; openings: number }>();
+  const add = (item: ItemRef | null | undefined, mm: number, mm2: number, count: number) => {
+    if (!item) return;
+    const e = acc.get(item.id) ?? { item, mm: 0, mm2: 0, count: 0, openings: 0 };
+    e.mm += mm; e.mm2 += mm2; e.count += count; e.openings++;
+    acc.set(item.id, e);
+  };
+  for (const { o, calc } of rows) {
+    if (!calc.ok) continue;
+    const r = calc.result;
+    if (r.product === 'curtain') {
+      add(o.fabric_item, r.fabricOrderMm, r.flatWidthMm * r.cutLengthMm * r.quantity, r.quantity);
+      if (r.liningOrderMm) add(o.lining_item, r.liningOrderMm, 0, r.quantity);
+      add(o.track_item, r.trackOrderMm * r.quantity, 0, r.quantity);
+    } else {
+      add(o.fabric_item, r.fabricOrderMm, r.areaMm2 * r.quantity, r.quantity);
+    }
+  }
+  return [...acc.values()].map(({ item, mm, mm2, count, openings }) => ({
+    itemId: item.id, sku: item.sku, nameAr: item.name_ar, nameEn: item.name_en, unit: item.unit, openings,
+    quantity: item.unit === 'm' ? Math.round(mm / 10) / 100 : item.unit === 'm2' ? Math.round(mm2 / 1e4) / 100 : count,
+  }));
+}
 
 /** Totals across all openings of a project (each opening already includes its quantity). */
 function totals(rows: { o: OpeningRow; calc: CalcResult }[]) {
   const t = { curtains: { openings: 0, fabricTotalMm: 0, fabricOrderMm: 0, liningOrderMm: 0, trackOrderMm: 0, hooks: 0 },
-    blinds: { openings: 0, areaMm2: 0, fabricOrderMm: 0 }, invalid: 0, warnings: 0 };
+    blinds: { openings: 0, areaMm2: 0, fabricOrderMm: 0 }, invalid: 0, warnings: 0, byItem: byItem(rows) };
   for (const { o, calc } of rows) {
     if (!calc.ok) { t.invalid++; continue; }
     t.warnings += calc.issues.length;
@@ -103,6 +148,33 @@ export class MeasurementsController {
     const p = (await c.query('SELECT custom_fields FROM sp.projects WHERE id = $1', [projectId])).rows[0];
     const f = Number(p?.custom_fields?.default_fullness_ratio);
     return Number.isFinite(f) && f >= 1 && f <= 3.5 ? { fullness: f } : {};
+  }
+
+  /** Attaches the catalogue items referenced by the openings (one query for all of them). */
+  private async attachItems<T extends OpeningRow>(c: PoolClient, rows: T[]): Promise<T[]> {
+    const ids = [...new Set(rows.flatMap((o) => [o.fabric_item_id, o.lining_item_id, o.track_item_id]).filter(Boolean))];
+    const map = new Map<string, ItemRef>(ids.length
+      ? (await c.query(`SELECT ${ITEM_REF_COLS} FROM sp.items WHERE id = ANY($1)`, [ids])).rows.map((r) => [r.id, r]) : []);
+    for (const o of rows) {
+      o.fabric_item = o.fabric_item_id ? map.get(o.fabric_item_id) ?? null : null;
+      o.lining_item = o.lining_item_id ? map.get(o.lining_item_id) ?? null : null;
+      o.track_item = o.track_item_id ? map.get(o.track_item_id) ?? null : null;
+    }
+    return rows;
+  }
+
+  /** Newly chosen items must exist, be active and be of the right kind for the product. */
+  private async checkItems(c: PoolClient, b: { product?: string; fabricItemId?: string | null; liningItemId?: string | null; trackItemId?: string | null }, product: string) {
+    const want: [string | null | undefined, string][] = [
+      [b.fabricItemId, product === 'roller_blind' ? 'blind_fabric' : 'fabric'], [b.liningItemId, 'lining'], [b.trackItemId, 'track'],
+    ];
+    for (const [id, kind] of want) {
+      if (!id) continue;
+      const it = (await c.query('SELECT kind, is_active FROM sp.items WHERE id = $1', [id])).rows[0];
+      if (!it) throw new BadRequestException({ error: 'item_not_found' });
+      if (it.kind !== kind) throw new BadRequestException({ error: 'item_kind_mismatch', expected: kind, actual: it.kind });
+      if (!it.is_active) throw new BadRequestException({ error: 'item_inactive' });
+    }
   }
 
   private async status(c: PoolClient, projectId: string): Promise<string> {
@@ -158,6 +230,7 @@ export class MeasurementsController {
       const openings: OpeningRow[] = (await c.query(
         `SELECT o.*, u.full_name AS updated_by_name FROM sp.openings o LEFT JOIN sp.users u ON u.id = o.updated_by
          WHERE o.project_id = $1 ORDER BY o.sort, o.created_at`, [projectId])).rows;
+      await this.attachItems(c, openings);
       const calcs = openings.map((o) => ({ o, calc: calculate(toInput(o), settings) }));
       const approvals = (await c.query(
         `SELECT a.version, a.approved_at, a.totals, u.full_name AS approved_by_name FROM sp.measurement_approvals a
@@ -282,11 +355,13 @@ export class MeasurementsController {
     return this.db.tx(ctx, async (c) => {
       const projectId = await this.parent(c, 'rooms', roomId);
       await this.requireEditable(c, projectId, 'measurements.create');
+      await this.checkItems(c, b, b.product);
       const keys = Object.keys(OPENING_COLS) as (keyof typeof b)[];
       const row: OpeningRow = (await c.query(
         `INSERT INTO sp.openings (project_id, room_id, ${keys.map((k) => OPENING_COLS[k]).join(', ')})
          VALUES ($1, $2, ${keys.map((_, i) => `$${i + 3}`).join(', ')}) RETURNING *`,
         [projectId, roomId, ...keys.map((k) => (b[k] ?? null))])).rows[0];
+      await this.attachItems(c, [row]);
       return { ...row, calc: this.check(toInput(row), await this.settings(c, projectId)) };
     });
   }
@@ -300,12 +375,15 @@ export class MeasurementsController {
     return this.db.tx(ctx, async (c) => {
       const projectId = await this.parent(c, 'openings', id);
       await this.requireEditable(c, projectId, 'measurements.edit');
+      const current = (await c.query('SELECT product FROM sp.openings WHERE id = $1', [id])).rows[0];
+      await this.checkItems(c, b, b.product ?? current.product);
       const keys = Object.keys(OPENING_COLS).filter((k) => k in body);
       if (keys.length) {
         await c.query(`UPDATE sp.openings SET ${keys.map((k, i) => `${OPENING_COLS[k]} = $${i + 2}`).join(', ')} WHERE id = $1`,
           [id, ...keys.map((k) => b[k] ?? null)]);
       }
       const row: OpeningRow = (await c.query('SELECT * FROM sp.openings WHERE id = $1', [id])).rows[0];
+      await this.attachItems(c, [row]);
       return { ...row, calc: this.check(toInput(row), await this.settings(c, projectId)) };  // refused → whole update rolls back
     });
   }
@@ -346,6 +424,7 @@ export class MeasurementsController {
       `SELECT o.*, r.name AS room, f.name AS floor, s.name AS site FROM sp.openings o
        JOIN sp.rooms r ON r.id = o.room_id JOIN sp.floors f ON f.id = r.floor_id JOIN sp.sites s ON s.id = f.site_id
        WHERE o.project_id = $1 ORDER BY s.sort, f.level, r.sort, r.name, o.sort, o.created_at`, [projectId])).rows;
+    await this.attachItems(c, rows);
     const calcs = rows.map((o) => ({ o, calc: calculate(toInput(o), settings) }));
     return { settings, calcs };
   }
@@ -376,6 +455,7 @@ export class MeasurementsController {
       const snapshot = calcs.map(({ o, calc }) => ({
         id: o.id, site: o.site, floor: o.floor, room: o.room, label: o.label, kind: o.kind, product: o.product, input: toInput(o),
         source: o.source, notes: o.notes, result: calc.ok ? calc.result : null, issues: calc.issues,
+        items: { fabric: o.fabric_item ?? null, lining: o.lining_item ?? null, track: o.track_item ?? null },
       }));
       await c.query('INSERT INTO sp.measurement_approvals (project_id, version, snapshot, totals) VALUES ($1,$2,$3,$4)',
         [projectId, version, JSON.stringify({ settings, openings: snapshot }), JSON.stringify(totals(calcs))]);

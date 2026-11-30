@@ -34,6 +34,7 @@ async function main() {
       const r = await c.query(`INSERT INTO sp.project_types (key, name_ar, name_en, default_stages, custom_fields_schema)
         SELECT key, name_ar, name_en, default_stages, custom_fields_schema FROM sp.sector_templates WHERE key = $1`, [sector]);
       if (!r.rowCount) throw new Error(`unknown sector template ${sector}`);
+      if (sector === 'curtains_furnishings') await c.query('SELECT sp.seed_curtain_categories()');
     }
     await c.query('COMMIT');
     console.log(JSON.stringify({ tenantId: id, adminEmail: email, password: set.rowCount ? password : '(existing account — unchanged)' }, null, 2));
