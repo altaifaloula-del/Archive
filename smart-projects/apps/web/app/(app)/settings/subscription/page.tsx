@@ -7,7 +7,7 @@ import { errorText, fill, fmtDay, TKey, useI18n } from '@/lib/i18n';
 interface Plan { key: string; name_ar: string; name_en: string; max_users: number | null; max_projects: number | null; max_storage_mb: number | null; features: string[]; monthly_sar: string | null }
 interface Usage { plan: string; status: string; trial_ends_on: string | null; users: number; max_users: number | null; projects: number; max_projects: number | null;
   storage_mb: string; max_storage_mb: number | null; features: string[] }
-const FEATURES = ['portals', 'ai_council', 'reports_export', 'integrations'];
+const FEATURES = ['portals', 'reports_export', 'integrations'];
 
 export default function SubscriptionPage() {
   const { t, locale } = useI18n();

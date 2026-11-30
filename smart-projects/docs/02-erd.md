@@ -309,19 +309,12 @@ erDiagram
 ```
 Sessions and login_events (003) are read only through `sp.my_sessions()`, `sp.tenant_sessions()`, `sp.tenant_login_history()`.
 
-## 6. المجلس الاستشاري ✅ (المرحلة 11، الترحيل 013) — والتكامل (المرحلة 13)
+## 6. التكامل (المرحلة 13)
+
+> جداول المجلس الاستشاري (`ai_runs`، `ai_findings`، `approval_requests`، `ai_memory`، `ai_agent_settings`) من الترحيل 013 **أُزيلت بالترحيل 017** بقرار المالك.
 
 ```mermaid
 erDiagram
-  AI_RUNS ||--o{ AI_FINDINGS : "raises (append-only run)"
-  AI_FINDINGS ||--o| APPROVAL_REQUESTS : "may propose"
-  PROJECTS ||--o{ AI_FINDINGS : "about"
-  PROJECTS ||--o{ AI_MEMORY : "notes, dismissals"
-  AI_AGENT_SETTINGS { text agent_key bool enabled jsonb config "thresholds" }
-  AI_RUNS { text scope "tenant|project" text engine "rules-v1" text_arr agents jsonb skipped jsonb summary uuid requested_by }
-  AI_FINDINGS { text agent_key text rule text severity "info|warning|critical" text fingerprint jsonb evidence text status "open|accepted|dismissed|superseded" uuid decided_by }
-  APPROVAL_REQUESTS { text number text action "create_task|draft_reorder_po|send_client_reminder ONLY" text required_permission jsonb payload text status "pending|executed|rejected|cancelled" uuid decided_by "a person" jsonb result }
-  AI_MEMORY { text kind "note|dismissal" text key text content }
   API_KEYS { uuid id PK text prefix text hash text_arr scopes }
   WEBHOOK_SUBSCRIPTIONS ||--o{ WEBHOOK_DELIVERIES : sends
 ```

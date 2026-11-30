@@ -29,7 +29,7 @@ export const RequirePermission = (...keys: string[]) => SetMetadata(PERMISSIONS,
 export const RequireAnyScope = (...keys: string[]) => SetMetadata(PERMISSIONS_ANY_SCOPE, keys);
 /** The endpoint needs a feature of the tenant's plan (e.g. 'integrations'). */
 export const FEATURE = 'sp:feature';
-export const RequireFeature = (feature: 'integrations' | 'ai_council' | 'portals' | 'reports_export') => SetMetadata(FEATURE, feature);
+export const RequireFeature = (feature: 'integrations' | 'portals' | 'reports_export') => SetMetadata(FEATURE, feature);
 /** Allows customer/supplier portal users (staff-only by default). */
 export const AllowPortal = () => SetMetadata(PORTAL, true);
 

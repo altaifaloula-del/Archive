@@ -22,7 +22,6 @@ export const config = {
   loginRateLimit: Number(process.env.SP_LOGIN_RATE_LIMIT ?? 10),
   apiRateLimit: Number(process.env.SP_API_RATE_LIMIT ?? 600),
   /** External language model for the advisory council. Deferred by the owner: only 'none' (rule engine + templates) is implemented. */
-  aiProvider: process.env.SP_AI_PROVIDER ?? 'none',
   /** Webhook deliveries are sent only when explicitly switched on (outbound calls to third parties). */
   webhooksEnabled: process.env.SP_WEBHOOKS === 'on',
   /** Allow webhook URLs on private/loopback addresses (tests and on-premises only). */

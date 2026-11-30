@@ -86,7 +86,6 @@ async function main() {
     ['Report: quantities (12 000 lines)', 'get', '/reports/quantities', 1500, 10],
     ['Report: quotations', 'get', '/reports/quotations', 1500, 10],
     ['Excel export: projects', 'get', '/reports/projects/export?format=xlsx', 3000, 5],
-    ['Advisory council (all advisors)', 'post', '/ai/runs', 8000, 3],
   ];
   const results: { label: string; p50: number; p95: number; budget: number; ok: boolean }[] = [];
   for (const [label, m, path, budget, runs] of cases) {

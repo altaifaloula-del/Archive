@@ -7,7 +7,6 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { SpThrottlerGuard } from './auth/throttle.guard';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
-import { AiController } from './ai/ai.controller';
 import { ReportsController } from './reports/reports.controller';
 import { IntegrationsController } from './integrations/integrations.controller';
 import { SecurityController } from './integrations/security.controller';
@@ -46,7 +45,7 @@ import { UsersController } from './users/users.controller';
     DashboardController, ContactsController, ProjectsController, TasksController, MeasurementsController,
     CatalogController, SamplesController, QuotationsController, PurchaseOrdersController, StockController,
     WorkOrdersController, InstallationController, FinanceController, SupplierFinanceController,
-    ServiceController, PortalController, AiController, ReportsController, IntegrationsController, SecurityController],
+    ServiceController, PortalController, ReportsController, IntegrationsController, SecurityController],
   providers: [
     Db,
     WebhookWorker,

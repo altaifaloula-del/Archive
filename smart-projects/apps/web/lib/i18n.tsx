@@ -10,7 +10,6 @@ import { arStock, enStock } from './i18n-stock';
 import { arExec, enExec } from './i18n-exec';
 import { arFin, enFin } from './i18n-fin';
 import { arPortal, enPortal } from './i18n-portal';
-import { aiAr, aiEn } from './i18n-ai';
 import { repAr, repEn } from './i18n-reports';
 import { secAr, secEn } from './i18n-security';
 import { dirOf, Locale, LOCALE_COOKIE } from './locale';
@@ -342,9 +341,9 @@ const enBase: typeof arBase = {
   err_last_admin: 'At least one active administrator must remain',
 };
 
-const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock, ...arExec, ...arFin, ...arPortal, ...aiAr, ...repAr, ...secAr };
+const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock, ...arExec, ...arFin, ...arPortal, ...repAr, ...secAr };
 type Dict = typeof ar;
-const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock, ...enExec, ...enFin, ...enPortal, ...aiEn, ...repEn, ...secEn };
+const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock, ...enExec, ...enFin, ...enPortal, ...repEn, ...secEn };
 
 export const dictionaries: Record<Locale, Dict> = { ar, en };
 export type TKey = keyof Dict;
@@ -356,7 +355,7 @@ export const moduleLabels: Record<string, [string, string]> = {
   catalog: ['الكتالوج', 'Catalogue'], quotations: ['عروض الأسعار', 'Quotations'], procurement: ['المشتريات', 'Procurement'],
   purchase_orders: ['أوامر الشراء', 'Purchase orders'], inventory: ['المخزون', 'Inventory'], execution: ['التنفيذ والتركيب', 'Execution'],
   finance: ['المالية', 'Finance'], payments: ['المدفوعات', 'Payments'], warranty: ['الضمان والصيانة', 'Warranty'],
-  documents: ['المستندات', 'Documents'], reports: ['التقارير', 'Reports'], ai_council: ['المجلس الاستشاري', 'AI council'],
+  documents: ['المستندات', 'Documents'], reports: ['التقارير', 'Reports'],
   approvals: ['الاعتمادات', 'Approvals'], users: ['المستخدمون', 'Users'], roles: ['الأدوار', 'Roles'],
   settings: ['الإعدادات', 'Settings'], integrations: ['التكاملات', 'Integrations'], audit_log: ['سجل التدقيق', 'Audit log'],
   companies: ['الشركات', 'Companies'], branches: ['الفروع', 'Branches'], memberships: ['العضويات', 'Memberships'],

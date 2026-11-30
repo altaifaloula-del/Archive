@@ -47,7 +47,6 @@ OWNER_URL=postgresql://sp_owner:...@host/smart_projects db/scripts/migrate.sh
 | `SP_API_KEY_RATE_LIMIT` | طلبات الدقيقة لكل مفتاح API (الافتراضي 120) |
 | `SP_WEBHOOKS=on` | يشغّل إرسال Webhooks إلى أنظمة خارجية. **متوقف افتراضياً**؛ تُسجَّل الأحداث وتنتظر |
 | `SP_WEBHOOKS_ALLOW_PRIVATE=on` | يسمح بعناوين Webhook داخلية (للاختبار أو التشغيل داخل الشبكة فقط). **لا تفعّله في SaaS** |
-| `SP_AI_PROVIDER` | `none` (الافتراضي). الربط بنموذج خارجي غير منفّذ بعد |
 
 ## 3. البناء والتشغيل
 ```bash
@@ -113,6 +112,6 @@ OWNER_URL=... node apps/api/dist/cli/plan.js --tenant <tenant id> --plan profess
 - تفرضها قاعدة البيانات.
 - عند بلوغ الحد يعيد الـ API الرمز 402 `plan_limit_reached`.
 
-**المزايا:** البوابات، والمجلس الاستشاري، وتصدير التقارير، والتكامل.
+**المزايا:** البوابات، وتصدير التقارير، والتكامل.
 - تُفحص في كل طلب.
 - إذا لم تكن الميزة ضمن الخطة يعيد الرمز 403 `feature_not_in_plan`.

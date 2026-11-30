@@ -47,7 +47,7 @@ after(async () => {
   await browser.close();
 });
 
-const SCREENS = ['/', '/projects', '/contacts', '/quotations', '/catalog', '/stock', '/receivables', '/reports', '/documents', '/ai', '/approvals',
+const SCREENS = ['/', '/projects', '/contacts', '/quotations', '/catalog', '/stock', '/receivables', '/reports', '/documents',
   '/settings/users', '/settings/integrations', '/settings/subscription', '/account', `/projects/${'{project}'}`];
 
 for (const locale of ['ar', 'en']) {

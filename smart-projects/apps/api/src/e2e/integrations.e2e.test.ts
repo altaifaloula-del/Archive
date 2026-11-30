@@ -220,8 +220,8 @@ describe('plans', () => {
     const r = await admin.post('/users').send({ email: 'over@int.p13.test', fullName: 'Over', initialPassword: PW, role: { roleId: S.roles.designer, scopeType: 'tenant' } });
     assert.equal(r.status, 402);
     assert.deepEqual([r.body.error, r.body.limit, r.body.max], ['plan_limit_reached', 'users', 5]);
-    assert.deepEqual((await admin.post('/ai/runs').send({})).body, { error: 'feature_not_in_plan', feature: 'ai_council' });
-    assert.equal((await admin.get('/integrations/webhooks')).status, 403);
+    const gated = await admin.get('/integrations/webhooks');
+    assert.deepEqual([gated.status, gated.body], [403, { error: 'feature_not_in_plan', feature: 'integrations' }]);
     plan('enterprise');
     assert.equal(ok(await admin.get('/subscription')).usage.max_users, null);
     ok(await admin.post('/users').send({ email: 'over@int.p13.test', fullName: 'Over', initialPassword: PW, role: { roleId: S.roles.designer, scopeType: 'tenant' } }), 201);

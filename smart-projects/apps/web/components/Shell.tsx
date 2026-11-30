@@ -31,10 +31,8 @@ const NAV: { group?: TKey; items: NavItem[] }[] = [
     ],
   },
   {
-    group: 'nav_ai_group',
+    group: 'nav_reports_group',
     items: [
-      { href: '/ai', label: 'nav_ai', icon: 'spark', perms: ['ai_council.view'], anyScope: true },
-      { href: '/approvals', label: 'nav_approvals', icon: 'approve', perms: ['approvals.view'], anyScope: true },
       { href: '/reports', label: 'nav_reports', icon: 'chart', perms: ['reports.view'], anyScope: true },
       { href: '/documents', label: 'nav_documents', icon: 'archive', perms: ['documents.view', 'finance.view', 'purchase_orders.view'], anyScope: true },
     ],

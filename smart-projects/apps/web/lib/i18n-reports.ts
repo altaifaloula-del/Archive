@@ -1,7 +1,7 @@
 // Phase 12: reports and document engine.
 export const repAr = {
   nav_reports: 'التقارير',
-  nav_documents: 'مركز المستندات',
+  nav_documents: 'مركز المستندات', nav_reports_group: 'التقارير والمستندات', rp_by: 'بواسطة',
   nav_print_settings: 'إعدادات الطباعة',
   rp_title: 'التقارير',
   rp_hint: 'تقارير من بيانات منشأتك الفعلية. ما يظهر على الشاشة هو نفسه في CSV وExcel والنسخة المطبوعة، وكل تصدير يُسجَّل ويمكن التحقق منه برمز QR.',
@@ -58,7 +58,7 @@ export const repAr = {
 };
 export const repEn: Record<keyof typeof repAr, string> = {
   nav_reports: 'Reports',
-  nav_documents: 'Document center',
+  nav_documents: 'Document center', nav_reports_group: 'Reports & documents', rp_by: 'by',
   nav_print_settings: 'Print settings',
   rp_title: 'Reports',
   rp_hint: 'Reports from your actual records. What you see on screen is exactly what goes into CSV, Excel and print; every export is logged and verifiable by QR.',

@@ -218,11 +218,7 @@ test('11. the books and the stock reconcile', async () => {
   assert.deepEqual([money(cust.balance), cust.rating], [0, '5.0']);
 });
 
-test('12. the advisory council finds nothing critical on a healthy project; events were recorded for integrations', async () => {
-  const run = ok(await pm.post('/ai/runs').send({ projectId: S.project }), 201);
-  assert.deepEqual(run.skipped.filter((s: any) => s.reason.startsWith('error')), []);
-  const critical = ok(await pm.get(`/ai/findings?projectId=${S.project}&severity=critical`));
-  assert.deepEqual(critical.map((f: any) => f.rule), [], 'no critical finding');
+test('12. events were recorded for integrations', async () => {
   const events = (await owner.query('SELECT event FROM sp.integration_events WHERE (payload->>\'project_id\' = $1::text OR entity_id = $1::uuid) ORDER BY id', [S.project])).rows.map((r) => r.event);
   for (const e of ['quotation.accepted', 'invoice.issued', 'payment.received', 'handover.signed', 'maintenance.created']) assert.ok(events.includes(e), e);
 });

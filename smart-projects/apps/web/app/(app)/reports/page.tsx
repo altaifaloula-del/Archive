@@ -74,7 +74,7 @@ function Reports() {
         {!current && !!list && <Empty>{t('rp_pick')}</Empty>}
       </>}
       {tab === 'log' && <Card>{!log.length ? <Empty>—</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
-        <thead><tr><th>{t('rp_export_no')}</th><th>{t('rp_title')}</th><th>{t('rp_format')}</th><th className="num">{fill(t('rp_rows'), { n: '' })}</th><th>{t('created_at')}</th><th>{t('ai_by')}</th></tr></thead>
+        <thead><tr><th>{t('rp_export_no')}</th><th>{t('rp_title')}</th><th>{t('rp_format')}</th><th className="num">{fill(t('rp_rows'), { n: '' })}</th><th>{t('created_at')}</th><th>{t('rp_by')}</th></tr></thead>
         <tbody>{log.map((e) => <tr key={e.id}><td><Link href={`/reports/verify/${e.id}`}><bdi dir="ltr">{e.number}</bdi></Link></td>
           <td>{L(list?.reports.find((r) => r.key === e.report_key) ?? { ar: e.report_key, en: e.report_key })}</td><td>{t(`fmt_${e.format}` as TKey)}</td>
           <td className="num">{e.row_count}</td><td className="small">{fmtDate(e.exported_at, locale)}</td><td>{e.exported_by_name}</td></tr>)}</tbody></table></div>}</Card>}
