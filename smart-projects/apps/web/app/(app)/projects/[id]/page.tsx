@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { MeasurementsTab } from '@/components/measure/MeasurementsTab';
 import { QuotationsTab } from '@/components/quote/QuotationsTab';
 import { ProcurementTab } from '@/components/stock/ProcurementTab';
+import { ExecutionTab } from '@/components/exec/ExecutionTab';
 import { Gantt } from '@/components/project/Gantt';
 import { Kanban } from '@/components/project/Kanban';
 import { SectorFields } from '@/components/project/SectorFields';
@@ -16,7 +17,7 @@ import { errorText, fill, fmtDate, fmtDay, fmtMoney, TKey, useI18n } from '@/lib
 import { useSession } from '@/lib/session';
 import { Member, ProjectDetail, ProjectStatus, statusTone, Task, TaskStatus } from '@/lib/types';
 
-type Tab = 'overview' | 'kanban' | 'gantt' | 'measurements' | 'quotations' | 'procurement' | 'history';
+type Tab = 'overview' | 'kanban' | 'gantt' | 'measurements' | 'quotations' | 'procurement' | 'execution' | 'history';
 
 export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
@@ -91,11 +92,13 @@ export default function ProjectPage() {
         ...(p.rights.viewMeasurements ? [{ key: 'measurements' as Tab, label: t('tab_measurements') }] : []),
         ...(p.rights.viewQuotations ? [{ key: 'quotations' as Tab, label: t('tab_quotations') }] : []),
         ...(p.rights.viewProcurement ? [{ key: 'procurement' as Tab, label: t('tab_procurement') }] : []),
+        ...(p.rights.viewExecution ? [{ key: 'execution' as Tab, label: t('tab_execution') }] : []),
         { key: 'overview', label: t('tab_overview') }, { key: 'history', label: t('tab_history') },
       ]} />
 
       {tab === 'measurements' && <MeasurementsTab projectId={p.id} />}
       {tab === 'quotations' && <QuotationsTab projectId={p.id} />}
+      {tab === 'execution' && <ExecutionTab projectId={p.id} siteAddress={p.site_address} />}
       {tab === 'procurement' && <ProcurementTab projectId={p.id} viewCosts={p.rights.viewCosts} />}
 
       {tab === 'kanban' && (

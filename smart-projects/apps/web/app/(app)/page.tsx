@@ -16,6 +16,7 @@ interface Summary {
   samples?: { out: number; overdue: number };
   purchasing?: { pending_approval: number; open: number; overdue: number };
   stock?: { low: number };
+  execution?: { jobs_today: number; work_orders_open: number; work_orders_overdue: number };
   quotations?: { pending_approval: number; sent: number; expired: number; sent_value: string };
   recentActivity?: { id: number; occurred_at: string; action: string; entity: string; actor_name: string | null }[];
 }
@@ -61,6 +62,8 @@ export default function Dashboard() {
             {s.quotations && <Link href="/quotations?status=pending_approval" className={`kpi-link ${s.quotations.pending_approval ? 'kpi-alert' : ''}`}><Kpi icon="quote" label={t('kpi_quotes_pending')} value={s.quotations.pending_approval} /></Link>}
             {s.quotations && <Link href="/quotations?status=sent" className="kpi-link"><Kpi icon="coins" label={`${t('kpi_quotes_sent')} · ${fmtMoney(s.quotations.sent_value, locale)}`} value={s.quotations.sent} /></Link>}
             {s.quotations && s.quotations.expired > 0 && <Link href="/quotations?status=expired" className="kpi-link kpi-alert"><Kpi icon="alert" label={t('kpi_quotes_expired')} value={s.quotations.expired} /></Link>}
+            {s.execution && <Link href="/installations" className="kpi-link"><Kpi icon="calendar" label={t('kpi_jobs_today')} value={s.execution.jobs_today} /></Link>}
+            {s.execution && s.execution.work_orders_overdue > 0 && <Link href="/my-work" className="kpi-link kpi-alert"><Kpi icon="alert" label={t('kpi_wo_overdue')} value={s.execution.work_orders_overdue} /></Link>}
             {s.purchasing && s.purchasing.pending_approval > 0 && <Link href="/purchase-orders?status=pending_approval" className="kpi-link kpi-alert"><Kpi icon="cart" label={t('kpi_po_pending')} value={s.purchasing.pending_approval} /></Link>}
             {s.purchasing && s.purchasing.overdue > 0 && <Link href="/purchase-orders?status=overdue" className="kpi-link kpi-alert"><Kpi icon="alert" label={t('kpi_po_overdue')} value={s.purchasing.overdue} /></Link>}
             {s.stock && s.stock.low > 0 && <Link href="/stock?low=true" className="kpi-link kpi-alert"><Kpi icon="box" label={t('kpi_stock_low')} value={s.stock.low} /></Link>}

@@ -28,6 +28,15 @@ const HandoverPatch = z.object({ remarks: z.string().max(2000).optional().nullab
 const SignBody = z.object({ clientName: z.string().trim().min(2).max(200), clientMobile: z.string().trim().max(30).optional().nullable(),
   remarks: z.string().max(2000).optional().nullable(), signature: z.string().max(450_000) });
 
+/** The database refuses double bookings; report which visit is in the way. */
+async function booking<T>(fn: () => Promise<T>): Promise<T> {
+  try { return await fn(); } catch (e: any) {
+    const m = /team is already booked at that time \((.+)\)/.exec(e?.message ?? '');
+    if (m) throw new ConflictException({ error: 'team_already_booked', job: m[1] });
+    throw e;
+  }
+}
+
 const ENTITY_TABLE: Record<string, string> = { installation_job: 'installation_jobs', work_order: 'work_orders', handover: 'handovers' };
 
 @ApiTags('execution')
@@ -72,10 +81,10 @@ export class InstallationController {
         throw new BadRequestException({ error: 'work_order_not_found' });
       }
       const number = (await c.query("SELECT sp.next_number('installation_job', 'INS') n")).rows[0].n;
-      const j = (await c.query(
+      const j = await booking(async () => (await c.query(
         `INSERT INTO sp.installation_jobs (number, project_id, team_id, work_order_id, starts_at, ends_at, address, notes)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id, number`,
-        [number, projectId, b.teamId, b.workOrderId ?? null, b.startsAt, b.endsAt, b.address ?? null, b.notes ?? null])).rows[0];
+        [number, projectId, b.teamId, b.workOrderId ?? null, b.startsAt, b.endsAt, b.address ?? null, b.notes ?? null])).rows[0]);
       const s = await executionSettings(c);
       let n = 0;
       for (const item of s.checklist) await c.query('INSERT INTO sp.installation_checklist (job_id, sort, label, required) VALUES ($1,$2,$3,$4)', [j.id, n++, item.label, item.required]);
@@ -122,7 +131,7 @@ export class InstallationController {
     return this.db.tx(ctx, async (c) => {
       await this.loadJob(c, id, 'execution.edit');
       const keys = Object.keys(map).filter((k) => k in body);
-      if (keys.length) await c.query(`UPDATE sp.installation_jobs SET ${keys.map((k, i) => `${map[k]} = $${i + 2}`).join(', ')} WHERE id = $1`, [id, ...keys.map((k) => (b as any)[k] ?? null)]);
+      if (keys.length) await booking(() => c.query(`UPDATE sp.installation_jobs SET ${keys.map((k, i) => `${map[k]} = $${i + 2}`).join(', ')} WHERE id = $1`, [id, ...keys.map((k) => (b as any)[k] ?? null)]));
       return (await c.query('SELECT id, number, status, team_id, starts_at, ends_at FROM sp.installation_jobs WHERE id = $1', [id])).rows[0];
     });
   }
@@ -273,13 +282,14 @@ export class InstallationController {
   }
 
   @Post('projects/:id/handovers')
-  @RequireAnyScope('execution.create')
+  @RequireAnyScope('execution.create', 'execution.edit')
   @ApiOperation({ summary: 'Prepare a handover certificate listing the delivered openings from the latest approved measurements.' })
   @ApiBody({ schema: jsonSchema(HandoverBody) })
   createHandover(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) projectId: string, @Body() raw: unknown) {
     const b = parse(HandoverBody, raw ?? {});
     return this.db.tx(ctx, async (c) => {
-      await requireProject(c, projectId, 'execution.create');
+      // The installer who finished the job prepares the certificate on site (execution.edit is enough).
+      await requireProject(c, projectId, 'execution.create', 'execution.edit');
       if (b.jobId && !(await c.query('SELECT 1 FROM sp.installation_jobs WHERE id = $1 AND project_id = $2', [b.jobId, projectId])).rowCount) {
         throw new BadRequestException({ error: 'job_not_found' });
       }

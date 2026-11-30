@@ -147,8 +147,8 @@ describe('installation', () => {
     const d = day(2);
     S.job = ok(await pm.post(`/projects/${S.project}/installation-jobs`).send({ teamId: S.teamA, startsAt: riyadh(d, '09:00'), endsAt: riyadh(d, '13:00'), workOrderId: S.wo }), 201).id;
     const clash = await pm.post(`/projects/${S.project}/installation-jobs`).send({ teamId: S.teamA, startsAt: riyadh(d, '12:00'), endsAt: riyadh(d, '15:00') });
-    assert.equal(clash.status, 422);
-    assert.match(clash.body.message, /team is already booked at that time \(INS-/);
+    assert.deepEqual([clash.status, clash.body.error], [409, 'team_already_booked']);
+    assert.match(clash.body.job, /^INS-\d{4}-\d+$/);
     ok(await pm.post(`/projects/${S.project}/installation-jobs`).send({ teamId: S.teamB, startsAt: riyadh(d, '12:00'), endsAt: riyadh(d, '15:00') }), 201);
     const cal = ok(await tech.get(`/installation-jobs?from=${d}&to=${d}`));
     assert.equal(cal.length, 2);
@@ -203,7 +203,8 @@ describe('installation', () => {
 
 describe('handover', () => {
   test('prepared from the measurements, signed on the device, then final', async () => {
-    const h = ok(await pm.post(`/projects/${S.project}/handovers`).send({ jobId: S.job }), 201);
+    assert.equal((await designer.post(`/projects/${S.project}/handovers`).send({})).status, 403);
+    const h = ok(await tech.post(`/projects/${S.project}/handovers`).send({ jobId: S.job }), 201);
     S.ho = h.id;
     assert.match(h.number, /^HO-/);
     const d = ok(await tech.get(`/handovers/${S.ho}`));
