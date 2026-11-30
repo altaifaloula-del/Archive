@@ -7,48 +7,25 @@
 | المجموعة | الاختبارات | نجح | فشل |
 |---|---|---|---|
 | محرك القياس والتسعير وZATCA | 37 | 37 | 0 |
-| قاعدة البيانات | 91 | 91 | 0 |
-| واجهة API (وحدات + HTTP) | 183 | 183 | 0 |
-| المتصفح (Chromium) | 96 | 96 | 0 |
-| **المجموع** | **407** | **407** | **0** |
+| قاعدة البيانات | 86 | 86 | 0 |
+| واجهة API (وحدات + HTTP) | 168 | 168 | 0 |
+| المتصفح (Chromium) | 91 | 91 | 0 |
+| **المجموع** | **382** | **382** | **0** |
 
 ### فحوص قاعدة البيانات الإضافية (test-db.sh)
+- ✓ 017 down succeeded; checking 016…009 on the schema they were written for
 - ✓ 016 rollback and re-apply succeeded
 - ✓ 015 rollback and re-apply succeeded
 - ✓ 014 rollback and re-apply succeeded
-- ✓ 013 rollback and re-apply succeeded
 - ✓ 012 rollback and re-apply succeeded
 - ✓ 011 rollback and re-apply succeeded
 - ✓ 010 rollback and re-apply succeeded
 - ✓ 009 rollback and re-apply succeeded
+- ✓ 017 rollback and re-apply succeeded
 - ✓ rollback and re-apply succeeded
 - ✓ migration tracking (apply once, checksum guard, --rollback)
-- ✓ restored: 2 organisations, 16 migrations
-- ✓ backup and restore: 83 tables identical, row-level security intact, damaged archive and non-empty target refused
-
-### اختبار الأداء (`npm run test:perf`)
-```
-┌─────────┬─────────────────────────────────────┬──────┬──────┬────────┬──────┐
-│ (index) │ label                               │ p50  │ p95  │ budget │ ok   │
-├─────────┼─────────────────────────────────────┼──────┼──────┼────────┼──────┤
-│ 0       │ 'Dashboard'                         │ 36   │ 51   │ 400    │ true │
-│ 1       │ 'Projects list (2 000)'             │ 59   │ 78   │ 600    │ true │
-│ 2       │ 'Projects search'                   │ 31   │ 43   │ 400    │ true │
-│ 3       │ 'Project detail'                    │ 17   │ 26   │ 250    │ true │
-│ 4       │ 'Project tasks (kanban)'            │ 7    │ 9    │ 250    │ true │
-│ 5       │ 'Project measurements'              │ 12   │ 18   │ 300    │ true │
-│ 6       │ 'Contacts search (5 000)'           │ 21   │ 30   │ 300    │ true │
-│ 7       │ 'Catalogue (1 000 items)'           │ 29   │ 46   │ 500    │ true │
-│ 8       │ 'Quotation editor'                  │ 14   │ 20   │ 300    │ true │
-│ 9       │ 'My tasks'                          │ 4    │ 7    │ 300    │ true │
-│ 10      │ 'Report: projects (2 000 rows)'     │ 89   │ 113  │ 1500   │ true │
-│ 11      │ 'Report: quantities (12 000 lines)' │ 52   │ 65   │ 1500   │ true │
-│ 12      │ 'Report: quotations'                │ 36   │ 44   │ 1500   │ true │
-│ 13      │ 'Excel export: projects'            │ 246  │ 297  │ 3000   │ true │
-│ 14      │ 'Advisory council (all advisors)'   │ 1468 │ 1475 │ 8000   │ true │
-└─────────┴─────────────────────────────────────┴──────┴──────┴────────┴──────┘
-```
-"concurrency": { "requests": 200, "errors": 0, "rps": 132, "p50": 121, "p95": 302, "budget": 1500 }
+- ✓ restored: 2 organisations, 17 migrations
+- ✓ backup and restore: 78 tables identical, row-level security intact, damaged archive and non-empty target refused
 
 ## القائمة الكاملة
 
@@ -102,13 +79,6 @@
 - refuses incomplete or malformed data instead of printing a wrong code
 
 ### قاعدة البيانات
-
-**`db/tests/ai.test.mjs`** (5)
-- findings: content is fixed; decided once, by a person, who is recorded
-- approval requests: only low-risk actions can be proposed; sensitive ones are refused by the database
-- approval requests: decided by a person, rejection needs a reason, the proposal cannot be altered or deleted
-- runs are append-only; memory dismissals are unique; everything is isolated per tenant
-- sign-in alerts: only this tenant's accounts, only for users.view, and only the flagged ones
 
 **`db/tests/auth-sectors.test.mjs`** (10)
 - API role cannot read password hashes or MFA secrets
@@ -244,28 +214,6 @@
 - TOTP (SHA-1) matches RFC 6238 appendix B
 - verifyTotp accepts ±1 step and rejects others
 
-**`apps/api/src/e2e/ai.e2e.test.ts`** (20)
-- registry
-- 15 agents with roles, skills, read tools and rules; three proposable actions; the sensitive ones listed as forbidden
-- a consultation
-- finds the real problems, with evidence, and executes nothing
-- consulting again does not duplicate open findings
-- agents see only what the requester may see
-- no council permission: no access at all
-- view-only storekeeper: cannot consult; sees no costs, margins or quotation findings
-- a project manager scoped to project B: the council runs within project B only
-- human approval workflow
-- a proposal is executed only by someone holding the underlying permission
-- approved: the task is created in the approver's name; the reorder becomes a DRAFT purchase order
-- rejection needs a reason and is recorded
-- a client reminder is sent only when a person approves it
-- memory, superseding and settings
-- a dismissed finding is remembered and not raised again while its facts are unchanged
-- a finding that no longer holds is superseded on the next consultation
-- notes for a project; settings: disable an agent, change a threshold (admins only)
-- failed sign-ins on an account are flagged by the security advisor
-- tenant isolation
-
 **`apps/api/src/e2e/api.e2e.test.ts`** (26)
 - authentication
 - health is public; protected endpoints need a session
@@ -393,7 +341,7 @@
 - 9. the supplier's invoice matched to what was received, paid with four eyes
 - 10. after-sales: the client reports a fault in the portal; resolved under warranty; rated
 - 11. the books and the stock reconcile
-- 12. the advisory council finds nothing critical on a healthy project; events were recorded for integrations
+- 12. events were recorded for integrations
 - 13. the project is closed; it stays readable and its history is complete
 
 **`apps/api/src/e2e/measurements.e2e.test.ts`** (13)
@@ -487,13 +435,6 @@
 
 **`e2e/a11y.e2e.test.mjs`** (1 + 1 لكل لغة)
 - no critical or serious accessibility violations (${locale})
-
-**`e2e/ai.e2e.test.mjs`** (5)
-- consulting the council: an executive summary and findings with their evidence
-- the registry: 15 advisors with role, skills, read tools and rules; what they may never do
-- approvals: a person without the permission cannot execute; the approver gets a DRAFT purchase order
-- the project Advisor tab: dismiss with memory, leave a note, consult on the project
-- dashboard card; English (LTR) on a phone
 
 **`e2e/catalog.e2e.test.mjs`** (7)
 - add a fabric with width, repeat, colour, cost and margin
