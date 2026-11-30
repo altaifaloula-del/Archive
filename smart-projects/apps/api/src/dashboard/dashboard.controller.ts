@@ -28,12 +28,12 @@ export class DashboardController {
                   count(*) FILTER (WHERE status = 'active' AND due_date < sp.today())::int late,
                   count(*) FILTER (WHERE status = 'on_hold')::int on_hold,
                   count(*) FILTER (WHERE status = 'closed' AND closed_at >= date_trunc('month', now()))::int closed_this_month
-           FROM sp.projects p WHERE sp.can_project('projects.view', p.id)`)).rows[0];
+           FROM sp.projects p WHERE p.id IN (SELECT sp.visible_projects('projects.view'))`)).rows[0];
         out.projectsByStage = (await c.query(
           `SELECT pt.key AS type_key, p.stage_key, s->>'name_ar' AS name_ar, s->>'name_en' AS name_en, count(*)::int n
            FROM sp.projects p JOIN sp.project_types pt ON pt.id = p.project_type_id
            LEFT JOIN LATERAL (SELECT x AS s, i FROM jsonb_array_elements(pt.default_stages) WITH ORDINALITY y(x, i) WHERE x->>'key' = p.stage_key) st ON true
-           WHERE p.status = 'active' AND sp.can_project('projects.view', p.id)
+           WHERE p.status = 'active' AND p.id IN (SELECT sp.visible_projects('projects.view'))
            GROUP BY pt.key, p.stage_key, s, st.i ORDER BY pt.key, st.i`)).rows;
       }
       out.myTasks = (await c.query(
@@ -60,7 +60,7 @@ export class DashboardController {
                   count(*) FILTER (WHERE v.status = 'sent' AND q.valid_until < sp.today())::int expired,
                   coalesce(sum(v.total) FILTER (WHERE v.status = 'sent' AND q.valid_until >= sp.today()), 0)::text sent_value
            FROM sp.quotations q JOIN sp.quotation_versions v ON v.quotation_id = q.id
-           WHERE v.status IN ('pending_approval','sent') AND sp.can_project('quotations.view', q.project_id)`)).rows[0];
+           WHERE v.status IN ('pending_approval','sent') AND q.project_id IN (SELECT sp.visible_projects('quotations.view'))`)).rows[0];
       }
       if (await anyScope('purchase_orders.view')) {
         out.purchasing = (await c.query(
@@ -68,7 +68,7 @@ export class DashboardController {
                   count(*) FILTER (WHERE status IN ('approved','sent','partially_received'))::int open,
                   count(*) FILTER (WHERE status IN ('approved','sent','partially_received') AND expected_date < sp.today())::int overdue
            FROM sp.purchase_orders po
-           WHERE sp.has_permission($1, 'purchase_orders.view') OR (po.project_id IS NOT NULL AND sp.can_project('purchase_orders.view', po.project_id))`, [ctx.userId])).rows[0];
+           WHERE sp.has_permission($1, 'purchase_orders.view') OR (po.project_id IS NOT NULL AND po.project_id IN (SELECT sp.visible_projects('purchase_orders.view')))`, [ctx.userId])).rows[0];
       }
       if (await anyScope('inventory.view')) {
         out.stock = (await c.query(
@@ -77,10 +77,10 @@ export class DashboardController {
       if (await anyScope('execution.view')) {
         out.execution = (await c.query(
           `SELECT (SELECT count(*) FROM sp.installation_jobs j WHERE j.status IN ('scheduled','in_progress')
-                     AND (j.starts_at AT TIME ZONE 'Asia/Riyadh')::date = sp.today() AND sp.can_project('execution.view', j.project_id))::int AS jobs_today,
-                  (SELECT count(*) FROM sp.work_orders w WHERE w.status IN ('released','in_progress') AND sp.can_project('execution.view', w.project_id))::int AS work_orders_open,
+                     AND (j.starts_at AT TIME ZONE 'Asia/Riyadh')::date = sp.today() AND j.project_id IN (SELECT sp.visible_projects('execution.view')))::int AS jobs_today,
+                  (SELECT count(*) FROM sp.work_orders w WHERE w.status IN ('released','in_progress') AND w.project_id IN (SELECT sp.visible_projects('execution.view')))::int AS work_orders_open,
                   (SELECT count(*) FROM sp.work_orders w WHERE w.status IN ('released','in_progress') AND w.due_date < sp.today()
-                     AND sp.can_project('execution.view', w.project_id))::int AS work_orders_overdue`)).rows[0];
+                     AND w.project_id IN (SELECT sp.visible_projects('execution.view')))::int AS work_orders_overdue`)).rows[0];
       }
       if (await anyScope('finance.view')) {
         out.finance = (await c.query(
@@ -90,7 +90,7 @@ export class DashboardController {
                   (SELECT count(*) FROM sp.supplier_invoices WHERE status = 'draft')::int AS supplier_invoices_to_approve
            FROM (SELECT i.due_date, i.total - sp.invoice_credited(i.id)
                    - coalesce((SELECT sum(amount) FROM sp.receipts r WHERE r.invoice_id = i.id AND r.status = 'posted'), 0) AS balance
-                 FROM sp.invoices i WHERE i.kind = 'invoice' AND i.status = 'issued' AND sp.can_project('finance.view', i.project_id)) x WHERE balance > 0`)).rows[0];
+                 FROM sp.invoices i WHERE i.kind = 'invoice' AND i.status = 'issued' AND i.project_id IN (SELECT sp.visible_projects('finance.view'))) x WHERE balance > 0`)).rows[0];
       }
       if (await anyScope('payments.approve')) {
         out.payments = (await c.query(
@@ -100,7 +100,7 @@ export class DashboardController {
         out.service = (await c.query(
           `SELECT count(*) FILTER (WHERE status = 'open')::int open, count(*) FILTER (WHERE status = 'open' AND priority = 'urgent')::int urgent,
                   count(*) FILTER (WHERE status = 'scheduled')::int scheduled
-           FROM sp.maintenance_requests r WHERE sp.can_project('warranty.view', r.project_id)`)).rows[0];
+           FROM sp.maintenance_requests r WHERE r.project_id IN (SELECT sp.visible_projects('warranty.view'))`)).rows[0];
       }
       if (await anyScope('contacts.view')) {
         out.messages = (await c.query("SELECT count(*)::int unread FROM sp.portal_messages WHERE direction = 'from_contact' AND read_at IS NULL")).rows[0];

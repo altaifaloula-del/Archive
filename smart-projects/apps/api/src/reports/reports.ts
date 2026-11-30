@@ -31,7 +31,7 @@ export interface Report {
 
 const F = (dateExpr: string) => `($1::date IS NULL OR ${dateExpr} >= $1::date) AND ($2::date IS NULL OR ${dateExpr} <= $2::date)`;
 const P = (projExpr: string) => `($3::uuid IS NULL OR ${projExpr} = $3::uuid)`;
-const SEE = (perm: string, projExpr: string) => `sp.can_project('${perm}', ${projExpr})`;
+const SEE = (perm: string, projExpr: string) => `${projExpr} IN (SELECT sp.visible_projects('${perm}'))`;
 
 export const REPORTS: Report[] = [
   {

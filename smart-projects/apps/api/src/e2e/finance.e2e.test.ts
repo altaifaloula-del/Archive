@@ -42,6 +42,7 @@ before(async () => {
   app = await createApp(); await app.init(); server = app.getHttpServer();
   admin = await login('admin@fin.p9.test'); other = await login('admin@other.p9.test');
   const type = ok(await admin.post('/project-types/from-template').send({ templateKey: 'curtains_furnishings' }), 201).id;
+  S.type = type;
   S.branch = ok(await admin.get('/branches'))[0].id;
   S.company = ok(await admin.get('/companies'))[0].id;
   const roles = ok(await admin.get('/roles'));
@@ -230,5 +231,20 @@ describe('suppliers', () => {
     assert.equal(ok(await other.get('/receivables')).items.length, 0);
     assert.equal(ok(await other.get('/supplier-invoices')).length, 0);
     assert.equal((await other.post(`/projects/${S.project}/receipts`).send({ amount: '1', method: 'cash', receivedOn: today() })).status, 404);
+  });
+
+  test('milestones on an odd amount: the last one takes the remainder, so nothing is over-billed by a halala', async () => {
+    const p = ok(await admin.post('/projects').send({ name: 'رواق صغير', projectTypeId: S.type, branchId: S.branch, clientContactId: S.client }), 201).id;
+    const q = ok(await admin.post(`/projects/${p}/quotations`).send({ title: 'ستارة واحدة' }), 201).id;
+    const v = ok(await admin.get(`/quotations/${q}`)).version.id;
+    ok(await admin.post(`/quotation-versions/${v}/lines`).send({ kind: 'material', description: 'ستارة', quantity: '1', unit: 'each', unitPrice: '100.01', unitCost: '50' }), 201);
+    for (const a of ['submit', 'approve', 'send', 'accept']) ok(await admin.post(`/quotation-versions/${v}/${a}`).send({}));
+    const subs: string[] = [];
+    for (const pct of [50, 50]) {
+      const id = ok(await accountant.post(`/projects/${p}/invoices`).send({ mode: 'quotation', quotationVersionId: v, pct }), 201).id;
+      ok(await accountant.post(`/invoices/${id}/issue`).send({}));
+      subs.push(ok(await accountant.get(`/invoices/${id}`)).invoice.subtotal);
+    }
+    assert.deepEqual(subs, ['50.01', '50.00'], 'first rounded, last takes the exact remainder: 100.01 in total');
   });
 });

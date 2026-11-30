@@ -63,7 +63,7 @@ export class InstallationController {
        FROM sp.installation_jobs j JOIN sp.teams t ON t.id = j.team_id JOIN sp.projects p ON p.id = j.project_id
        WHERE j.status <> 'cancelled'
          AND j.starts_at < ($2::date + 1)::timestamp AT TIME ZONE 'Asia/Riyadh' AND j.ends_at > $1::date::timestamp AT TIME ZONE 'Asia/Riyadh'
-         AND ($3::uuid IS NULL OR j.team_id = $3) AND sp.can_project('execution.view', j.project_id)
+         AND ($3::uuid IS NULL OR j.team_id = $3) AND j.project_id IN (SELECT sp.visible_projects('execution.view'))
        ORDER BY j.starts_at`, [q.from, q.to, q.teamId ?? null])).rows);
   }
 

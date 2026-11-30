@@ -62,7 +62,7 @@ export class ServiceController {
               p.name AS project_name, ct.name AS client_name, j.starts_at AS visit_at
        FROM sp.maintenance_requests r JOIN sp.projects p ON p.id = r.project_id LEFT JOIN sp.contacts ct ON ct.id = p.client_contact_id
        LEFT JOIN sp.installation_jobs j ON j.id = r.job_id
-       WHERE sp.can_project('warranty.view', r.project_id) AND ($1::text IS NULL OR r.status = $1)
+       WHERE r.project_id IN (SELECT sp.visible_projects('warranty.view')) AND ($1::text IS NULL OR r.status = $1)
        ORDER BY (r.status IN ('open','scheduled')) DESC, (r.priority = 'urgent') DESC, r.created_at DESC LIMIT 500`, [status || null])).rows);
   }
 
@@ -71,7 +71,7 @@ export class ServiceController {
   @ApiOperation({ summary: 'Failure statistics: by category, product and supplier; average client rating.' })
   stats(@Ctx() ctx: RequestContext) {
     return this.db.tx(ctx, async (c) => {
-      const where = "sp.can_project('warranty.view', r.project_id)";
+      const where = "r.project_id IN (SELECT sp.visible_projects('warranty.view'))";
       const byCategory = (await c.query(`SELECT r.category, count(*)::int n FROM sp.maintenance_requests r WHERE ${where} GROUP BY 1 ORDER BY 2 DESC`)).rows;
       const byItem = (await c.query(
         `SELECT i.sku, i.name_ar, s.name AS supplier_name, count(*)::int n FROM sp.maintenance_requests r JOIN sp.items i ON i.id = r.item_id

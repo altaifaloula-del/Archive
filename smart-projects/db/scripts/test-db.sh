@@ -45,6 +45,12 @@ fi
 
 (cd "$ROOT" && node --test db/tests/*.test.mjs)
 
+echo "→ rollback check: 016 alone (down, then re-apply)"
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/016_performance.down.sql"
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_proc WHERE proname = 'visible_projects'")" = 0 ] || { echo "016 down left the function behind"; exit 1; }
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/016_performance.sql"
+echo "✓ 016 rollback and re-apply succeeded"
+
 echo "→ rollback check: 015 alone (down, then re-apply)"
 psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/015_security_integrations_saas.down.sql"
 [ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('api_keys','webhook_subscriptions','plans','integration_events')")" = 0 ] || { echo "015 down left tables behind"; exit 1; }
@@ -109,10 +115,10 @@ echo "→ migration tracking: a second run applies nothing; a changed applied fi
 psql "$OWNER_URL" -q -c "UPDATE public.schema_migrations SET sha256 = 'changed' WHERE filename = '001_core_platform.sql'"
 if "$ROOT/db/scripts/migrate.sh" >/dev/null 2>&1; then echo "a changed migration was not detected"; exit 1; fi
 psql "$OWNER_URL" -q -c "UPDATE public.schema_migrations SET sha256 = '$(sha256sum "$ROOT/db/migrations/001_core_platform.sql" | cut -d' ' -f1)' WHERE filename = '001_core_platform.sql'"
-"$ROOT/db/scripts/migrate.sh" --rollback 015_security_integrations_saas.sql >/dev/null
-[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM public.schema_migrations WHERE filename LIKE '015_%'")" = 0 ] || { echo "--rollback did not forget 015"; exit 1; }
+"$ROOT/db/scripts/migrate.sh" --rollback 016_performance.sql >/dev/null
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM public.schema_migrations WHERE filename LIKE '016_%'")" = 0 ] || { echo "--rollback did not forget 016"; exit 1; }
 if "$ROOT/db/scripts/migrate.sh" --rollback 013_ai_council.sql >/dev/null 2>&1; then echo "--rollback skipped over a later migration"; exit 1; fi
-[ "$("$ROOT/db/scripts/migrate.sh" | grep -c '^→')" = 1 ] || { echo "migrate.sh did not re-apply exactly 015"; exit 1; }
+[ "$("$ROOT/db/scripts/migrate.sh" | grep -c '^→')" = 1 ] || { echo "migrate.sh did not re-apply exactly 016"; exit 1; }
 echo "✓ migration tracking (apply once, checksum guard, --rollback)"
 
 echo "→ backup and restore (encrypted), compared table by table"

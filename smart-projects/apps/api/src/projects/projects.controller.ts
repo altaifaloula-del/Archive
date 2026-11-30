@@ -84,7 +84,7 @@ export class ProjectsController {
        JOIN sp.branches b ON b.id = p.branch_id
        LEFT JOIN sp.contacts ct ON ct.id = p.client_contact_id
        LEFT JOIN sp.memberships mm ON mm.id = p.manager_membership_id LEFT JOIN sp.users mu ON mu.id = mm.user_id
-       WHERE sp.can_project('projects.view', p.id)
+       WHERE p.id IN (SELECT sp.visible_projects('projects.view'))
          AND ($1::text IS NULL OR (p.code || ' ' || p.name || ' ' || coalesce(ct.name, '')) ILIKE '%' || $1 || '%')
          AND ($2::text IS NULL OR p.status = $2) AND ($3::text IS NULL OR p.stage_key = $3)
          AND ($4::uuid IS NULL OR p.project_type_id = $4)

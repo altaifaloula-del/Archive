@@ -45,7 +45,7 @@ export class SupplierFinanceController {
                 (SELECT count(*) FROM sp.supplier_payments sp3 WHERE sp3.supplier_invoice_id = si.id AND sp3.status = 'pending')::int AS pending_payments
          FROM sp.supplier_invoices si JOIN sp.contacts s ON s.id = si.supplier_contact_id
          LEFT JOIN sp.purchase_orders po ON po.id = si.po_id LEFT JOIN sp.projects p ON p.id = si.project_id
-         WHERE sp.has_permission($1, 'finance.view') OR (si.project_id IS NOT NULL AND sp.can_project('finance.view', si.project_id))) x
+         WHERE sp.has_permission($1, 'finance.view') OR (si.project_id IS NOT NULL AND si.project_id IN (SELECT sp.visible_projects('finance.view')))) x
        WHERE ($2::text IS NULL OR ($2 = 'unpaid' AND status = 'approved' AND unpaid > 0) OR status = $2) AND ($3::uuid IS NULL OR supplier_contact_id = $3)
        ORDER BY invoice_date DESC LIMIT 500`, [ctx.userId, q.status ?? null, q.supplierId ?? null])).rows);
   }

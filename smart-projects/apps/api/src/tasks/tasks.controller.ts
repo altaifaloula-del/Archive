@@ -173,7 +173,7 @@ export class TasksController {
       `SELECT x.*, p.code AS project_code, p.name AS project_name FROM (${TASK_SELECT}) x
        JOIN sp.projects p ON p.id = x.project_id
        WHERE x.assignee_membership_id = $1 AND ($2 OR x.status <> 'done')
-         AND (sp.can_project('projects.view', p.id) OR sp.can_project('tasks.view', p.id))
+         AND (p.id IN (SELECT sp.visible_projects('projects.view')) OR p.id IN (SELECT sp.visible_projects('tasks.view')))
        ORDER BY x.due_date NULLS LAST, x.priority = 'urgent' DESC, x.created_at`, [ctx.membershipId, q.includeDone === 'true'])).rows);
   }
 }

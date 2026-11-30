@@ -259,11 +259,11 @@ export class ReportsController {
            AND ($3::text IS NULL OR f.title ILIKE '%' || $3 || '%' OR f.filename ILIKE '%' || $3 || '%' OR p.name ILIKE '%' || $3 || '%' OR p.code ILIKE '%' || $3 || '%')
            AND ($4 OR f.version = (SELECT max(x.version) FROM sp.files x WHERE x.document_key = f.document_key))
            AND CASE f.entity
-                 WHEN 'supplier_invoice' THEN CASE WHEN f.project_id IS NULL THEN sp.has_permission(sp.current_user_id(), 'finance.view') ELSE sp.can_project('finance.view', f.project_id) END
+                 WHEN 'supplier_invoice' THEN CASE WHEN f.project_id IS NULL THEN sp.has_permission(sp.current_user_id(), 'finance.view') ELSE f.project_id IN (SELECT sp.visible_projects('finance.view')) END
                  WHEN 'purchase_order' THEN sp.has_permission(sp.current_user_id(), 'purchase_orders.view')
                  WHEN 'rfq_quote' THEN sp.has_permission(sp.current_user_id(), 'procurement.view')
                  WHEN 'contact' THEN sp.has_permission(sp.current_user_id(), 'contacts.view')
-                 ELSE f.project_id IS NOT NULL AND sp.can_project('documents.view', f.project_id) END
+                 ELSE f.project_id IS NOT NULL AND f.project_id IN (SELECT sp.visible_projects('documents.view')) END
          ORDER BY f.created_at DESC LIMIT 500`,
         [q.category || null, q.projectId || null, q.q?.trim() || null, q.all === 'true'])).rows;
     });

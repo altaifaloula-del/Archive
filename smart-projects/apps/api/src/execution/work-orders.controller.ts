@@ -338,7 +338,7 @@ export class WorkOrdersController {
          FROM sp.installation_jobs j JOIN sp.teams t ON t.id = j.team_id JOIN sp.projects p ON p.id = j.project_id
          WHERE j.team_id IN (SELECT team_id FROM sp.team_members WHERE membership_id = $1)
            AND j.status IN ('scheduled','in_progress') AND j.ends_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Riyadh') AT TIME ZONE 'Asia/Riyadh'
-           AND sp.can_project('execution.view', j.project_id)
+           AND j.project_id IN (SELECT sp.visible_projects('execution.view'))
          ORDER BY j.starts_at LIMIT 100`, [ctx.membershipId])).rows;
       const workOrders = (await c.query(
         `SELECT w.id, w.number, w.status, to_char(w.due_date, 'YYYY-MM-DD') AS due_date, p.name AS project_name,
@@ -346,7 +346,7 @@ export class WorkOrdersController {
                 (SELECT count(*) FROM sp.work_order_lines l WHERE l.work_order_id = w.id AND l.status = 'done')::int AS done
          FROM sp.work_orders w JOIN sp.projects p ON p.id = w.project_id
          WHERE w.team_id IN (SELECT team_id FROM sp.team_members WHERE membership_id = $1) AND w.status IN ('released','in_progress')
-           AND sp.can_project('execution.view', w.project_id) ORDER BY w.due_date NULLS LAST`, [ctx.membershipId])).rows;
+           AND w.project_id IN (SELECT sp.visible_projects('execution.view')) ORDER BY w.due_date NULLS LAST`, [ctx.membershipId])).rows;
       return { jobs, workOrders };
     });
   }

@@ -108,7 +108,7 @@ export class QuotationsController {
                 (v.status = 'sent' AND q.valid_until < sp.today()) AS expired
          FROM sp.quotations q JOIN sp.projects p ON p.id = q.project_id LEFT JOIN sp.contacts ct ON ct.id = coalesce(q.client_contact_id, p.client_contact_id)
          JOIN LATERAL (SELECT * FROM sp.quotation_versions x WHERE x.quotation_id = q.id ORDER BY x.version DESC LIMIT 1) v ON true
-         WHERE sp.can_project('quotations.view', q.project_id)
+         WHERE q.project_id IN (SELECT sp.visible_projects('quotations.view'))
            AND ($1::text IS NULL OR ($1 = 'expired' AND v.status = 'sent' AND q.valid_until < sp.today())
                 OR ($1 = 'sent' AND v.status = 'sent' AND q.valid_until >= sp.today()) OR ($1 NOT IN ('sent','expired') AND v.status = $1))
          ORDER BY q.created_at DESC LIMIT 500`, [f.status ?? null])).rows;

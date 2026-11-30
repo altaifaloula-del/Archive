@@ -160,9 +160,16 @@ export class FinanceController {
         pctValue = String(share);
         const label = share === 100 ? `توريد وتركيب حسب عرض السعر ${v.number}` : `دفعة ${share}% من قيمة عرض السعر ${v.number}`;
         title = b.title ?? (share === 100 ? `فاتورة — ${v.title}` : `فاتورة دفعة ${share}% — ${v.title}`);
+        // The milestone that completes 100 % takes the exact remainder per VAT rate, so the amounts before VAT add up to the
+        // quotation to the halala (each milestone rounded on its own could over-bill by 0.01). VAT is then computed on each
+        // invoice's own amount, as a tax invoice requires; it can differ from the quotation's VAT by at most 0.01 per invoice.
+        const billed = done + share === 100 ? Object.fromEntries((await c.query(
+          `SELECT l.vat_rate::text AS rate, sum(l.net) AS net FROM sp.invoice_lines l JOIN sp.invoices i ON i.id = l.invoice_id
+           WHERE i.quotation_version_id = $1 AND i.status = 'issued' AND i.kind = 'invoice' GROUP BY l.vat_rate`, [v.id])).rows.map((r) => [Number(r.rate), Number(r.net)])) : null;
         lines = (v.vat_breakdown as { rate: string; taxable: string }[]).filter((x) => Number(x.taxable) > 0).map((x) => ({
           description: v.vat_breakdown.length > 1 ? `${label} (ضريبة ${Number(x.rate)}%)` : label,
-          quantity: '1', unit: 'each', unit_price: r2(Number(x.taxable) * share / 100), vat_rate: x.rate,
+          quantity: '1', unit: 'each', vat_rate: x.rate,
+          unit_price: billed ? r2(Number(x.taxable) - (billed[Number(x.rate)] ?? 0)) : r2(Number(x.taxable) * share / 100),
         }));
       }
       const inv = (await c.query(
@@ -405,7 +412,7 @@ export class FinanceController {
                   i.total - sp.invoice_credited(i.id) - coalesce((SELECT sum(amount) FROM sp.receipts r WHERE r.invoice_id = i.id AND r.status = 'posted'), 0) AS balance,
                   greatest(0, coalesce($1::date, sp.today()) - i.due_date) AS days_overdue
            FROM sp.invoices i JOIN sp.projects p ON p.id = i.project_id
-           WHERE i.kind = 'invoice' AND i.status = 'issued' AND sp.can_project('finance.view', i.project_id)) x
+           WHERE i.kind = 'invoice' AND i.status = 'issued' AND i.project_id IN (SELECT sp.visible_projects('finance.view'))) x
          WHERE balance > 0 ORDER BY days_overdue DESC, due_date`, [asOf ?? null])).rows;
       const bucket = (d: number) => (d === 0 ? 'current' : d <= 30 ? 'd1_30' : d <= 60 ? 'd31_60' : d <= 90 ? 'd61_90' : 'd90_plus');
       const aging: Record<string, string> = { current: '0.00', d1_30: '0.00', d31_60: '0.00', d61_90: '0.00', d90_plus: '0.00' };

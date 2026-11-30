@@ -136,7 +136,7 @@ export class PurchaseOrdersController {
               (SELECT round(100 * sum(received_qty) / nullif(sum(quantity), 0)) FROM sp.purchase_order_lines l WHERE l.po_id = po.id)::int AS received_pct
        FROM sp.purchase_orders po JOIN sp.contacts s ON s.id = po.supplier_contact_id JOIN sp.warehouses w ON w.id = po.warehouse_id
        LEFT JOIN sp.projects p ON p.id = po.project_id
-       WHERE (sp.has_permission($1, 'purchase_orders.view') OR (po.project_id IS NOT NULL AND sp.can_project('purchase_orders.view', po.project_id)))
+       WHERE (sp.has_permission($1, 'purchase_orders.view') OR (po.project_id IS NOT NULL AND po.project_id IN (SELECT sp.visible_projects('purchase_orders.view'))))
          AND ($2::text IS NULL OR ($2 = 'open' AND po.status IN ('approved','sent','partially_received'))
               OR ($2 = 'overdue' AND po.status IN ('approved','sent','partially_received') AND po.expected_date < sp.today())
               OR po.status = $2)
