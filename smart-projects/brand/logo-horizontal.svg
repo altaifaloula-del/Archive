@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 256" role="img" aria-labelledby="t">
+  <title id="t">SMART PROJECTS — سمارت بروجكتس</title>
+  <style>
+    .en{font:700 60px "Montserrat","Inter","Segoe UI",Arial,sans-serif;letter-spacing:4px}
+    .ar{font:700 58px "Tajawal","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+    .tag{font:500 20px "Inter","Segoe UI",Arial,sans-serif;letter-spacing:4px}
+  </style>
+  <g transform="translate(16,16) scale(0.875)">
+    <rect width="256" height="256" rx="56" fill="#0B1F3A"/>
+    <g stroke="#1C3560" stroke-width="2"><path d="M64 40V216M128 40V216M192 40V216M40 64H216M40 128H216M40 192H216"/></g>
+    <path d="M192 64H64V128H192V192H64" fill="none" stroke="#C9A227" stroke-width="22" stroke-linecap="square"/>
+    <g stroke="#E9D9A6" stroke-width="3"><path d="M64 226H192M64 218V234M192 218V234"/></g>
+    <circle cx="192" cy="128" r="17" fill="#0B1F3A" stroke="#F4E7BE" stroke-width="6"/><circle cx="192" cy="128" r="6" fill="#F4E7BE"/>
+  </g>
+  <text x="280" y="98" class="en" fill="#0B1F3A">SMART <tspan fill="#B8901C">PROJECTS</tspan></text>
+  <rect x="282" y="122" width="640" height="3" fill="#C9A227"/>
+  <text x="922" y="186" class="ar" fill="#0B1F3A" text-anchor="end">سمارت بروجكتس</text>
+  <text x="282" y="242" class="tag" fill="#5A6B85">PROJECT MANAGEMENT ECOSYSTEM</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">SMART PROJECTS mark</title>
+  <rect width="256" height="256" rx="56" fill="#0B1F3A"/>
+  <!-- blueprint grid -->
+  <g stroke="#1C3560" stroke-width="2">
+    <path d="M64 40V216M128 40V216M192 40V216M40 64H216M40 128H216M40 192H216"/>
+  </g>
+  <!-- rectilinear S: a floor-plan path -->
+  <path d="M192 64H64V128H192V192H64" fill="none" stroke="#C9A227" stroke-width="22" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- dimension line (measurement) -->
+  <g stroke="#E9D9A6" stroke-width="3">
+    <path d="M64 226H192M64 218V234M192 218V234"/>
+  </g>
+  <!-- smart node -->
+  <circle cx="192" cy="128" r="17" fill="#0B1F3A" stroke="#F4E7BE" stroke-width="6"/>
+  <circle cx="192" cy="128" r="6" fill="#F4E7BE"/>
+</svg>
