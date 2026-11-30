@@ -180,7 +180,7 @@ test('issue the project\'s materials from the project tab (pre-filled with what 
     await p.locator('tr[data-item="VEL-301"] td').nth(5).filter({ hasText: '19.8' }).waitFor();
     // Returning more than was issued is refused with a clear message.
     await p.getByRole('button', { name: 'إرجاع مواد للمستودع' }).click();
-    await dlg(p).getByLabel('الصنف').first().selectOption({ label: 'VEL-301 — مخمل ملكي كحلي' });
+    await dlg(p).getByLabel('الصنف').first().selectOption(ids.fabric);
     await dlg(p).getByLabel('الكمية').fill('25');
     await dlg(p).getByRole('button', { name: 'حفظ' }).click();
     await dlg(p).getByText('لا يمكن إرجاع أكثر مما صُرف للمشروع.').waitFor();

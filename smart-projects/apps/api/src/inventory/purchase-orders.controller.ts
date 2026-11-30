@@ -449,7 +449,8 @@ export class PurchaseOrdersController {
         item_id: r.item_id, sku: r.sku, name_ar: r.name_ar, name_en: r.name_en, unit: r.unit,
         est_qty: r.needed, est_cost: r.est_cost == null ? null : Number(r.est_cost).toFixed(2),
         actual_qty: r.issued, actual_cost: Number(r.issued_cost).toFixed(2), committed_cost: Number(r.ordered_cost).toFixed(2),
-        variance: r.est_cost == null ? null : (Number(r.issued_cost) - Number(r.est_cost)).toFixed(2),
+        // Only meaningful once material has been issued; before that a negative number would look like a saving.
+        variance: r.est_cost == null || Number(r.issued) === 0 ? null : (Number(r.issued_cost) - Number(r.est_cost)).toFixed(2),
       }));
       const other = (await c.query(
         `SELECT coalesce(sum(l.quantity * l.unit_cost), 0)::numeric(14,2) AS est_cost, coalesce(sum(l.net), 0)::numeric(14,2) AS revenue

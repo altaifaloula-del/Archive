@@ -193,30 +193,32 @@ erDiagram
 - الإجماليات تحسبها قاعدة البيانات (`sp.quotation_recalc`) بعد كل تغيير في البنود أو الخصم، وتطابق محرك TypeScript في `packages/measure/src/pricing.ts` هللةً بهللة.
 - محتوى الإصدار مقفل بعد خروجه من المسودة (trigger)، والإصدارات لا تُحذف (لا صلاحية DELETE لدور التطبيق).
 
-## 5. المشتريات والمخزون والتنفيذ والمالية
+## 5. المشتريات والمخزون ✅ (المرحلة 7، الترحيل 009) — التنفيذ والمالية: مراحل لاحقة
 
 ```mermaid
 erDiagram
-  PROJECTS ||--o{ PURCHASE_REQUESTS : raises
-  PURCHASE_REQUESTS ||--o{ RFQS : "sent as"
-  RFQS ||--o{ SUPPLIER_QUOTES : receives
-  SUPPLIER_QUOTES ||--o| PURCHASE_ORDERS : "awarded to"
-  PURCHASE_ORDERS ||--o{ GOODS_RECEIPTS : received
-  WAREHOUSES ||--o{ STOCK_LOCATIONS : has
-  STOCK_LOCATIONS ||--o{ STOCK_MOVES : "from/to"
-  ITEMS ||--o{ STOCK_MOVES : moves
-  STOCK_MOVES }o--o| PROJECTS : "reserved/issued to"
-  PROJECTS ||--o{ WORK_ORDERS : executes
-  WORK_ORDERS ||--o{ INSTALL_TASKS : contains
-  INSTALL_TASKS ||--o{ CHECKLIST_RESULTS : inspected
-  PROJECTS ||--o{ INVOICES : bills
-  INVOICES ||--o{ PAYMENTS : settled
-  PROJECTS ||--o{ COST_ENTRIES : "actual costs"
-  PROJECTS ||--o{ WARRANTIES : covers
-  WARRANTIES ||--o{ SERVICE_REQUESTS : receives
+  BRANCHES ||--o{ WAREHOUSES : has
+  CONTACTS ||--o{ PURCHASE_ORDERS : "supplier"
+  WAREHOUSES ||--o{ PURCHASE_ORDERS : "deliver to"
+  PROJECTS ||--o{ PURCHASE_ORDERS : "for (optional)"
+  PURCHASE_ORDERS ||--|{ PURCHASE_ORDER_LINES : contains
+  PURCHASE_ORDER_LINES }o--|| ITEMS : orders
+  PURCHASE_ORDERS ||--o{ STOCK_DOCUMENTS : "receipts (GRN)"
+  STOCK_DOCUMENTS ||--|{ STOCK_MOVEMENTS : "append-only ledger"
+  STOCK_MOVEMENTS }o--|| ITEMS : moves
+  STOCK_MOVEMENTS }o--|| WAREHOUSES : in
+  STOCK_MOVEMENTS }o--o| PURCHASE_ORDER_LINES : "receives"
+  STOCK_MOVEMENTS }o--o| PROJECTS : "issued to / returned from"
+  ITEMS ||--o{ STOCK_LEVELS : "balance per warehouse"
+  PURCHASE_ORDERS { text number "PO-YYYY-NNNN" text status "draft..received|cancelled|closed" numeric total }
+  PURCHASE_ORDER_LINES { numeric quantity numeric unit_cost numeric received_qty "ledger only" }
+  STOCK_DOCUMENTS { text kind "receipt|issue|return|transfer|adjustment" text number }
+  STOCK_MOVEMENTS { numeric quantity "signed" numeric unit_cost "average cost when leaving" }
+  STOCK_LEVELS { numeric quantity "CHECK >= 0" numeric avg_cost "moving average" numeric min_qty "reorder point" }
 ```
 
-المخزون يُحسب من `STOCK_MOVES` (دفتر حركات غير قابل للتعديل)، لا من رصيد يُعدَّل يدوياً، فيبقى سجل حركة كل صنف كاملاً حتى تركيبه.
+- الأرصدة ومتوسط التكلفة يحدّثها `sp.stock_apply()` (SECURITY DEFINER) عند كل حركة؛ التطبيق لا يكتبها.
+- السجل والسندات للإضافة فقط (منع على مستوى الأمر: UPDATE/DELETE/TRUNCATE).
 
 ## 6. الاعتمادات والذكاء الاصطناعي والتكامل
 

@@ -221,6 +221,7 @@ describe('cost comparison and isolation', () => {
     assert.deepEqual([fab.est_qty, fab.est_cost, fab.actual_qty, fab.actual_cost, fab.variance], ['19.800', '1029.60', '18.000', '936.00', '-93.60']);
     const trk = r.items.find((i: any) => i.item_id === S.track);
     assert.deepEqual([trk.est_cost, trk.actual_cost], ['87.50', '75.00']);
+    assert.equal(r.items.find((i: any) => i.item_id === S.motor).variance, null, 'nothing issued yet: no variance');
     assert.equal(r.totals.services_est, '120.00', 'installation 30 + transport 90');
     assert.equal(r.totals.revenue, '3282.50', '1881 + 384 + 157.50 + 650 + 60 + 150');
     assert.equal((await designer.get(`/projects/${S.project}/cost-comparison`)).status, 403);
