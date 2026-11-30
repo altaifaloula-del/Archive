@@ -74,6 +74,14 @@ export class DashboardController {
         out.stock = (await c.query(
           `SELECT count(*) FILTER (WHERE min_qty IS NOT NULL AND quantity <= min_qty)::int low FROM sp.stock_levels`)).rows[0];
       }
+      if (await anyScope('execution.view')) {
+        out.execution = (await c.query(
+          `SELECT (SELECT count(*) FROM sp.installation_jobs j WHERE j.status IN ('scheduled','in_progress')
+                     AND (j.starts_at AT TIME ZONE 'Asia/Riyadh')::date = sp.today() AND sp.can_project('execution.view', j.project_id))::int AS jobs_today,
+                  (SELECT count(*) FROM sp.work_orders w WHERE w.status IN ('released','in_progress') AND sp.can_project('execution.view', w.project_id))::int AS work_orders_open,
+                  (SELECT count(*) FROM sp.work_orders w WHERE w.status IN ('released','in_progress') AND w.due_date < sp.today()
+                     AND sp.can_project('execution.view', w.project_id))::int AS work_orders_overdue`)).rows[0];
+      }
       if (await can('audit_log.view')) {
         out.recentActivity = (await c.query(
           `SELECT a.id, a.occurred_at, a.action, a.entity, u.full_name AS actor_name
