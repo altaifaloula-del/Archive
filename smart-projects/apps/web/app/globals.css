@@ -670,3 +670,20 @@ td > .swatch { width: 14px; height: 14px; border-radius: 4px; margin-inline-end:
 .sheet-facts bdi, .job-head bdi { white-space: nowrap; }
 .checklist li { display: block; }
 .checklist li > .small { margin-inline-start: 36px; margin-top: 2px; }
+
+/* Finance (Phase 9) */
+.fin-kpi { font-size: 20px !important; }
+.parties { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; font-size: 13px; }
+.parties section { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.parties h3 { font-size: 12px; margin: 0 0 4px; color: var(--muted); }
+.parties .dates { display: grid; gap: 6px; }
+.parties .field { margin: 0; }
+@media (max-width: 720px) { .parties { grid-template-columns: minmax(0, 1fr); } }
+.invoice-sheet .quote-qr .qr svg { width: 34mm; height: 34mm; }
+.annex { margin-top: 12px; break-before: auto; }
+.fin-side { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+.receipt-body { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 18px; font-size: 15px; margin: 14px 0; }
+.receipt-body dt { color: var(--muted); font-size: 13px; }
+.receipt-body dd { margin: 0; border-bottom: 1px dotted var(--line-strong); padding-bottom: 6px; }
+.table tr.voided td { color: var(--muted); text-decoration: line-through; }
+.totals.profit .grand { color: var(--success); }

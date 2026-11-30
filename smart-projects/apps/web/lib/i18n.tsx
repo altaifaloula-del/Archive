@@ -8,6 +8,7 @@ import { arProjects, enProjects } from './i18n-projects';
 import { arQuote, enQuote } from './i18n-quote';
 import { arStock, enStock } from './i18n-stock';
 import { arExec, enExec } from './i18n-exec';
+import { arFin, enFin } from './i18n-fin';
 import { dirOf, Locale, LOCALE_COOKIE } from './locale';
 
 export type { Locale } from './locale';
@@ -337,9 +338,9 @@ const enBase: typeof arBase = {
   err_last_admin: 'At least one active administrator must remain',
 };
 
-const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock, ...arExec };
+const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock, ...arExec, ...arFin };
 type Dict = typeof ar;
-const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock, ...enExec };
+const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock, ...enExec, ...enFin };
 
 export const dictionaries: Record<Locale, Dict> = { ar, en };
 export type TKey = keyof Dict;
@@ -367,6 +368,9 @@ export const moduleLabels: Record<string, [string, string]> = {
   teams: ['الفرق', 'Teams'], work_orders: ['أوامر العمل', 'Work orders'], work_order_lines: ['بنود أوامر العمل', 'Work order lines'],
   installation_jobs: ['مواعيد التركيب', 'Installation visits'], installation_checklist: ['قائمة التحقق', 'Checklist'],
   handovers: ['محاضر التسليم', 'Handovers'], attachments: ['الصور والمرفقات', 'Photos'],
+  invoices: ['الفواتير', 'Invoices'], invoice_lines: ['بنود الفواتير', 'Invoice lines'], receipts: ['سندات القبض', 'Receipts'],
+  supplier_invoices: ['فواتير الموردين', 'Supplier invoices'], supplier_payments: ['دفعات الموردين', 'Supplier payments'],
+  finance_settings: ['إعدادات الفوترة', 'Invoicing settings'],
   items: ['الأصناف', 'Items'], item_categories: ['تصنيفات الأصناف', 'Item categories'], samples: ['العينات', 'Samples'],
 };
 export const actionLabels: Record<string, [string, string]> = {
@@ -401,6 +405,10 @@ export function errorText(e: unknown, t: (k: TKey) => string): string {
   if (err?.code === 'insufficient_stock') {
     const b = (e as { body?: { sku?: string; available?: string; requested?: string } }).body;
     return `${t('err_insufficient_stock')} ${b?.sku ?? ''}: ${Number(b?.available ?? 0)} / ${Number(b?.requested ?? 0)}`;
+  }
+  if (err?.code === 'exceeds_balance' || err?.code === 'exceeds_supplier_balance') {
+    const b = (e as { body?: { balance?: string; available?: string } }).body;
+    return `${t(`err_${err.code}` as TKey)} (${b?.balance ?? b?.available ?? ''})`;
   }
   if (err?.code === 'team_already_booked') return `${t('err_team_already_booked' as TKey)}: ${(e as { body?: { job?: string } }).body?.job ?? ''}`;
   const key = `err_${err?.code}` as TKey;
