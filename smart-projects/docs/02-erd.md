@@ -295,6 +295,20 @@ erDiagram
   FILES ||--o{ FILES : "versions share document_key"
 ```
 
+## 5و. الأمان والتكامل وSaaS ✅ (المرحلة 13، الترحيل 015)
+
+```mermaid
+erDiagram
+  PLANS ||--o{ TENANTS : "tenants.plan (limits: users, projects, storage; features)"
+  MEMBERSHIPS ||--o{ API_KEYS : "acts as (scopes subset)"
+  API_KEYS ||--o{ INTEGRATION_LOG : "every request (append-only)"
+  INTEGRATION_EVENTS ||--o{ WEBHOOK_DELIVERIES : "fan-out (written in the business transaction)"
+  WEBHOOK_SUBSCRIPTIONS ||--o{ WEBHOOK_DELIVERIES : "pending|sent|dead, attempts, backoff"
+  API_KEYS { text prefix bytea key_hash "SHA-256 only" text_arr scopes timestamptz expires_at timestamptz revoked_at }
+  WEBHOOK_SUBSCRIPTIONS { text url "HTTPS, public" text_arr events text secret_enc "AES-256-GCM" }
+```
+Sessions and login_events (003) are read only through `sp.my_sessions()`, `sp.tenant_sessions()`, `sp.tenant_login_history()`.
+
 ## 6. المجلس الاستشاري ✅ (المرحلة 11، الترحيل 013) — والتكامل (المرحلة 13)
 
 ```mermaid

@@ -5,7 +5,7 @@ import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { PoolClient } from 'pg';
 import { z } from 'zod';
-import { Ctx, RequestContext, RequireAnyScope, RequirePermission } from '../auth/context';
+import { Ctx, RequestContext, RequireAnyScope, RequireFeature, RequirePermission } from '../auth/context';
 import { hashPassword } from '../common/crypto';
 import { jsonSchema, parse } from '../common/http';
 import { Db } from '../db/db.service';
@@ -327,6 +327,7 @@ export class ServiceController {
 
   @Post('contacts/:id/portal-access')
   @RequirePermission('users.create')
+  @RequireFeature('portals')
   @ApiOperation({ summary: 'Give a client or supplier a portal login. They see only their own records.' })
   @ApiBody({ schema: jsonSchema(PortalAccessBody) })
   async grantPortal(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) contactId: string, @Body() raw: unknown) {

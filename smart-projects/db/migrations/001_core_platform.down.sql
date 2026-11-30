@@ -4,3 +4,5 @@ BEGIN;
 DROP SCHEMA IF EXISTS sp CASCADE;
 DROP ROLE IF EXISTS sp_app;
 COMMIT;
+-- A full rollback also forgets which migrations were applied (db/scripts/migrate.sh records them here).
+DROP TABLE IF EXISTS public.schema_migrations;

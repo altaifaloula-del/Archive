@@ -48,6 +48,10 @@ export class ErrorFilter implements ExceptionFilter {
       const deliberate = err.code === '42501' || (err.code === '23514' && !err.constraint);
       return res.status(status).json({ error, ...(deliberate ? { message: err.message } : {}), constraint: err.constraint });
     }
+    if (err?.code === 'P0001' && /^plan_limit:/.test(err.message)) {
+      const [, limit, max] = err.message.split(':');
+      return res.status(402).json({ error: 'plan_limit_reached', limit, max: Number(max) });
+    }
     if (err?.code === 'P0001') return res.status(422).json({ error: 'rejected', message: err.message });
     this.log.error(err?.stack ?? String(err));
     return res.status(500).json({ error: 'internal_error' });

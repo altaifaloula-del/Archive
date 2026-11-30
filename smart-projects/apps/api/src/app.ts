@@ -3,11 +3,15 @@ import { INestApplication, Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { SpThrottlerGuard } from './auth/throttle.guard';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AiController } from './ai/ai.controller';
 import { ReportsController } from './reports/reports.controller';
+import { IntegrationsController } from './integrations/integrations.controller';
+import { SecurityController } from './integrations/security.controller';
+import { WebhookWorker } from './integrations/webhooks';
 import { AuditController } from './audit/audit.controller';
 import { AuthController } from './auth/auth.controller';
 import { CatalogController } from './catalog/catalog.controller';
@@ -36,15 +40,17 @@ import { RolesController } from './roles/roles.controller';
 import { UsersController } from './users/users.controller';
 
 @Module({
-  imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: () => config.apiRateLimit }])],
+  imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000,
+    limit: (c) => (/^Bearer\s+sp_/i.test(c.switchToHttp().getRequest().headers?.authorization ?? '') ? config.apiKeyRateLimit : config.apiRateLimit) }])],
   controllers: [AuthController, OrgController, UsersController, RolesController, AuditController, ProjectTypesController,
     DashboardController, ContactsController, ProjectsController, TasksController, MeasurementsController,
     CatalogController, SamplesController, QuotationsController, PurchaseOrdersController, StockController,
     WorkOrdersController, InstallationController, FinanceController, SupplierFinanceController,
-    ServiceController, PortalController, AiController, ReportsController],
+    ServiceController, PortalController, AiController, ReportsController, IntegrationsController, SecurityController],
   providers: [
     Db,
-    { provide: APP_GUARD, useClass: ThrottlerGuard }, // runs first: rate limit before any DB work
+    WebhookWorker,
+    { provide: APP_GUARD, useClass: SpThrottlerGuard }, // runs first: rate limit before any DB work
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_FILTER, useClass: ErrorFilter },
   ],
@@ -56,8 +62,9 @@ export function openApiDocument(app: INestApplication): OpenAPIObject {
     .setTitle('SMART PROJECTS API')
     .setDescription('Standalone project-management platform. Session cookie `sp_session`; state-changing requests '
       + 'must send header `X-SP-CSRF: 1`. All data is scoped to the tenant of the session.')
-    .setVersion('0.12.0')
+    .setVersion('0.13.0')
     .addCookieAuth('sp_session')
+    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'sp_xxxxxxxx_…', description: 'API key (Settings → Integrations). Acts as its creator, limited to its scopes.' }, 'api-key')
     .build();
   return SwaggerModule.createDocument(app, doc);
 }

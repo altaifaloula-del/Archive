@@ -2,7 +2,7 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { config } from '../config';
 
-export interface DbContext { tenantId?: string | null; userId?: string | null }
+export interface DbContext { tenantId?: string | null; userId?: string | null; apiKey?: { id: string } | null }
 
 /**
  * All tenant data access goes through tx(): one transaction with the tenant and user
@@ -17,8 +17,8 @@ export class Db implements OnModuleDestroy {
     const c = await this.pool.connect();
     try {
       await c.query('BEGIN');
-      await c.query("SELECT set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true)",
-        [ctx.tenantId ?? '', ctx.userId ?? '']);
+      await c.query("SELECT set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true), set_config('app.actor_kind', $3, true)",
+        [ctx.tenantId ?? '', ctx.userId ?? '', ctx.apiKey ? 'integration' : 'user']);
       const r = await fn(c);
       await c.query('COMMIT');
       return r;

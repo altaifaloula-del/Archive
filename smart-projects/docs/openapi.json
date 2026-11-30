@@ -12807,12 +12807,487 @@
           "reports"
         ]
       }
+    },
+    "/integrations/api-keys": {
+      "get": {
+        "operationId": "IntegrationsController_keys",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integrations"
+        ]
+      },
+      "post": {
+        "operationId": "IntegrationsController_createKey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "scopes": {
+                    "minItems": 1,
+                    "maxItems": 60,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expiresInDays": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 730
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "scopes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create an API key. The key is shown ONCE; only its SHA-256 is stored. It acts as you, limited to the scopes chosen.",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/api-keys/scopes": {
+      "get": {
+        "operationId": "IntegrationsController_scopes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Permission keys that may be given to an API key (only those the current user holds tenant-wide).",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/api-keys/{id}/revoke": {
+      "post": {
+        "operationId": "IntegrationsController_revokeKey",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/log": {
+      "get": {
+        "operationId": "IntegrationsController_log",
+        "parameters": [
+          {
+            "name": "keyId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Requests made with API keys (method, path without query, status, duration).",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/webhooks": {
+      "get": {
+        "operationId": "IntegrationsController_hooks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integrations"
+        ]
+      },
+      "post": {
+        "operationId": "IntegrationsController_createHook",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "events": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "invoice.issued",
+                        "payment.received",
+                        "quotation.accepted",
+                        "quotation.rejected",
+                        "purchase_order.approved",
+                        "project.stage_changed",
+                        "project.status_changed",
+                        "maintenance.created",
+                        "handover.signed"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "url",
+                  "events"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Subscribe a URL to business events. The signing secret is shown ONCE (stored encrypted).",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/webhooks/{id}": {
+      "patch": {
+        "operationId": "IntegrationsController_patchHook",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "events": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "invoice.issued",
+                        "payment.received",
+                        "quotation.accepted",
+                        "quotation.rejected",
+                        "purchase_order.approved",
+                        "project.stage_changed",
+                        "project.status_changed",
+                        "maintenance.created",
+                        "handover.signed"
+                      ]
+                    }
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/webhooks/{id}/test": {
+      "post": {
+        "operationId": "IntegrationsController_testHook",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Send a signed \"ping\" to the URL now and report the response (not stored as an event).",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/deliveries": {
+      "get": {
+        "operationId": "IntegrationsController_deliveries",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/deliveries/{id}/retry": {
+      "post": {
+        "operationId": "IntegrationsController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/events": {
+      "get": {
+        "operationId": "IntegrationsController_events",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/auth/sessions": {
+      "get": {
+        "operationId": "SecurityController_mySessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "My active sessions in this organisation (device, address, last activity).",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/auth/sessions/{id}": {
+      "delete": {
+        "operationId": "SecurityController_revokeMine",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign out one of my sessions (e.g. a lost phone).",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/auth/login-history": {
+      "get": {
+        "operationId": "SecurityController_myHistory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/security/sessions": {
+      "get": {
+        "operationId": "SecurityController_sessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Active sessions of everyone in the organisation.",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/security/users/{id}/revoke-sessions": {
+      "post": {
+        "operationId": "SecurityController_revokeUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign a user out everywhere in this organisation (audited).",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/security/login-history": {
+      "get": {
+        "operationId": "SecurityController_loginHistory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign-in attempts of the organisation's members: successes and failures, with address.",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/subscription": {
+      "get": {
+        "operationId": "SecurityController_subscription",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The organisation's plan, its limits and current usage, and the plans available.",
+        "tags": [
+          "security"
+        ]
+      }
     }
   },
   "info": {
     "title": "SMART PROJECTS API",
     "description": "Standalone project-management platform. Session cookie `sp_session`; state-changing requests must send header `X-SP-CSRF: 1`. All data is scoped to the tenant of the session.",
-    "version": "0.12.0",
+    "version": "0.13.0",
     "contact": {}
   },
   "tags": [],
@@ -12823,6 +13298,12 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "sp_session"
+      },
+      "api-key": {
+        "scheme": "bearer",
+        "bearerFormat": "sp_xxxxxxxx_…",
+        "type": "http",
+        "description": "API key (Settings → Integrations). Acts as its creator, limited to its scopes."
       }
     },
     "schemas": {}

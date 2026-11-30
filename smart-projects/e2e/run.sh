@@ -11,7 +11,7 @@ node apps/api/dist/cli/provision.js --tenant "مؤسسة الستائر الذه
   --email "$E2E_ADMIN_EMAIL" --name "مدير النظام" --password "$E2E_PASSWORD" >/dev/null
 
 # The web build proxies /api to 127.0.0.1:4000 (API_ORIGIN at build time).
-PORT=4000 SP_TRUST_PROXY=loopback SP_LOGIN_RATE_LIMIT=200 node apps/api/dist/main.js > "${TMPDIR:-/tmp}/sp-api.log" 2>&1 &
+PORT=4000 SP_TRUST_PROXY=loopback SP_LOGIN_RATE_LIMIT=200 SP_WEBHOOKS_ALLOW_PRIVATE=on node apps/api/dist/main.js > "${TMPDIR:-/tmp}/sp-api.log" 2>&1 &
 API_PID=$!
 # exec: the PID we record is the server itself, so cleanup cannot miss a grandchild process.
 (cd apps/web && exec node "$ROOT/node_modules/next/dist/bin/next" start -p "${WEB_PORT:-3100}" > "${TMPDIR:-/tmp}/sp-web.log" 2>&1) &

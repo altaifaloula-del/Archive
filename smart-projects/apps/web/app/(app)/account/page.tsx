@@ -5,6 +5,7 @@ import { Alert, Badge, Button, Card, Field, Input, PageHeader } from '@/componen
 import { api } from '@/lib/api';
 import { errorText, useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
+import { MySessions } from '@/components/security/MySessions';
 
 export default function AccountPage() {
   const { t, locale, setLocale } = useI18n();
@@ -98,6 +99,7 @@ export default function AccountPage() {
           </div>
         </Card>
       </div>
+      <div className="grid grid-2" style={{ alignItems: 'start', marginTop: 16 }}><MySessions /></div>
     </>
   );
 }

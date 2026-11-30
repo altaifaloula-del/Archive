@@ -2,7 +2,7 @@ import { BadRequestException, Body, ConflictException, Controller, Delete, Forbi
 import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PoolClient } from 'pg';
 import { z } from 'zod';
-import { Ctx, RequestContext, RequireAnyScope, RequirePermission } from '../auth/context';
+import { Ctx, RequestContext, RequireAnyScope, RequireFeature, RequirePermission } from '../auth/context';
 import { jsonSchema, parse } from '../common/http';
 import { Db } from '../db/db.service';
 import { requireProject } from '../projects/access';
@@ -81,6 +81,7 @@ export class AiController {
 
   @Post('ai/runs')
   @RequireAnyScope('ai_council.create')
+  @RequireFeature('ai_council')
   @ApiBody({ schema: jsonSchema(RunBody) })
   @ApiOperation({ summary: 'Consult the council (whole tenant, or one project). Agents read only what the requester may see; they record findings and proposals, and execute nothing.' })
   run(@Ctx() ctx: RequestContext, @Body() raw: unknown) {

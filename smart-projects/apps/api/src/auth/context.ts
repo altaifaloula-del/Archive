@@ -8,6 +8,8 @@ export interface RequestContext {
   membershipId: string;
   kind: 'staff' | 'customer' | 'supplier';
   contactId: string | null;
+  /** Set when the request was made with an API key: it acts as the key's creator, limited to the key's scopes. */
+  apiKey?: { id: string; scopes: string[] } | null;
 }
 
 export const PUBLIC = 'sp:public';
@@ -25,6 +27,9 @@ export const RequirePermission = (...keys: string[]) => SetMetadata(PERMISSIONS,
  * may open /projects and sees only their projects).
  */
 export const RequireAnyScope = (...keys: string[]) => SetMetadata(PERMISSIONS_ANY_SCOPE, keys);
+/** The endpoint needs a feature of the tenant's plan (e.g. 'integrations'). */
+export const FEATURE = 'sp:feature';
+export const RequireFeature = (feature: 'integrations' | 'ai_council' | 'portals' | 'reports_export') => SetMetadata(FEATURE, feature);
 /** Allows customer/supplier portal users (staff-only by default). */
 export const AllowPortal = () => SetMetadata(PORTAL, true);
 

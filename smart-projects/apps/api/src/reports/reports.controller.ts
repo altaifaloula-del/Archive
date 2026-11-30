@@ -5,7 +5,7 @@ import ExcelJS from 'exceljs';
 import type { Request, Response } from 'express';
 import { PoolClient, types as pgTypes } from 'pg';
 import { z } from 'zod';
-import { Ctx, RequestContext, RequireAnyScope, RequirePermission } from '../auth/context';
+import { Ctx, RequestContext, RequireAnyScope, RequireFeature, RequirePermission } from '../auth/context';
 import { toCsv } from '../common/csv';
 import { jsonSchema, parse } from '../common/http';
 import { Db } from '../db/db.service';
@@ -137,6 +137,7 @@ export class ReportsController {
   @Post('reports/:key/print')
   @HttpCode(200)
   @RequireAnyScope('reports.export')
+  @RequireFeature('reports_export')
   @ApiBody({ schema: jsonSchema(PrintBody) })
   @ApiOperation({ summary: 'Prepare a printable (PDF) report: the data, the print settings, and an export record whose id goes in the QR.' })
   print(@Ctx() ctx: RequestContext, @Param('key') key: string, @Body() raw: unknown) {
@@ -150,6 +151,7 @@ export class ReportsController {
 
   @Get('reports/:key/export')
   @RequireAnyScope('reports.export')
+  @RequireFeature('reports_export')
   @ApiOperation({ summary: 'Download a report as CSV (UTF-8 with BOM) or a formatted Excel workbook. Query: format=csv|xlsx, locale, from, to, projectId.' })
   async export(@Ctx() ctx: RequestContext, @Param('key') key: string, @Query() q: Record<string, string>, @Res() res: Response) {
     const format = q.format === 'xlsx' ? 'xlsx' : q.format === 'csv' ? 'csv' : null;
