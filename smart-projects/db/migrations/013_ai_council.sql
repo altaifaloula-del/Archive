@@ -171,6 +171,20 @@ CREATE TRIGGER ai_runs_no_truncate BEFORE TRUNCATE ON sp.ai_runs FOR EACH STATEM
 CREATE TRIGGER ai_findings_no_truncate BEFORE TRUNCATE ON sp.ai_findings FOR EACH STATEMENT EXECUTE FUNCTION sp.ai_append_only();
 CREATE TRIGGER approval_requests_no_truncate BEFORE TRUNCATE ON sp.approval_requests FOR EACH STATEMENT EXECUTE FUNCTION sp.ai_append_only();
 
+-- The security advisor needs to know which accounts of this tenant have failed sign-ins or are locked. sp_app may not read
+-- those columns of sp.users (003); this function exposes only that, only for members of the current tenant, and only to a
+-- caller who holds users.view.
+CREATE FUNCTION sp.sign_in_alerts() RETURNS TABLE (user_id uuid, full_name text, failed_logins integer, locked boolean)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = sp, pg_temp AS $$
+  SELECT u.id, u.full_name, u.failed_logins, coalesce(u.locked_until > now(), false)
+  FROM sp.users u
+  WHERE sp.has_permission(sp.current_user_id(), 'users.view')
+    AND EXISTS (SELECT 1 FROM sp.memberships m WHERE m.user_id = u.id AND m.tenant_id = sp.current_tenant() AND m.is_active)
+    AND (u.failed_logins >= 3 OR u.locked_until > now())
+$$;
+REVOKE ALL ON FUNCTION sp.sign_in_alerts() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION sp.sign_in_alerts() TO sp_app;
+
 -- ---------------------------------------------------------------------------
 -- RLS, grants, audit
 -- ---------------------------------------------------------------------------

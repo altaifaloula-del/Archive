@@ -113,3 +113,16 @@ test('runs are append-only; memory dismissals are unique; everything is isolated
       VALUES ($1,$2,'a_b_c','r','info','fp','a','a','a','a','{}')`, [x.id, x.run]), /row-level security/);
   });
 });
+
+test('sign-in alerts: only this tenant\'s accounts, only for users.view, and only the flagged ones', async () => {
+  await owner.query("UPDATE sp.users SET failed_logins = 4 WHERE email IN ('admin@a.ai.test','admin@b.ai.test')");
+  try {
+    await as(T.a.id, T.a.admin, async (c) => {
+      const rows = (await c.query('SELECT * FROM sp.sign_in_alerts()')).rows;
+      assert.deepEqual(rows.map((r) => r.user_id), [T.a.admin]);
+      assert.deepEqual(Object.keys(rows[0]).sort(), ['failed_logins', 'full_name', 'locked', 'user_id']);
+      await fails(c, () => c.query('SELECT failed_logins FROM sp.users'), /permission denied/);
+    });
+    await as(T.a.id, null, async (c) => assert.equal((await c.query('SELECT * FROM sp.sign_in_alerts()')).rows.length, 0));
+  } finally { await owner.query("UPDATE sp.users SET failed_logins = 0 WHERE email IN ('admin@a.ai.test','admin@b.ai.test')"); }
+});

@@ -31,6 +31,13 @@ const NAV: { group?: TKey; items: NavItem[] }[] = [
     ],
   },
   {
+    group: 'nav_ai_group',
+    items: [
+      { href: '/ai', label: 'nav_ai', icon: 'spark', perms: ['ai_council.view'], anyScope: true },
+      { href: '/approvals', label: 'nav_approvals', icon: 'approve', perms: ['approvals.view'], anyScope: true },
+    ],
+  },
+  {
     group: 'nav_settings',
     items: [
       { href: '/settings/companies', label: 'nav_companies', icon: 'building', perms: ['settings.view'] },

@@ -114,6 +114,7 @@ describe('a consultation', () => {
     const before = await counts();
     const run = ok(await admin.post('/ai/runs').send({}), 201);
     assert.equal(run.agents.length, 14);
+    assert.deepEqual(run.skipped.filter((x: any) => x.reason.startsWith('error')), [], 'every rule ran without error');
     assert.deepEqual(await counts(), before, 'the council changed no business record');
     S.run = run.id;
     const list = ok(await admin.get('/ai/findings'));
@@ -264,6 +265,14 @@ describe('memory, superseding and settings', () => {
     ok(await admin.patch('/ai/agents/project_management').send({ config: { overdue_critical_days: 5 } }));
     const pm = ok(await admin.get('/ai/agents')).agents.find((a: any) => a.key === 'project_management');
     assert.equal(pm.config.overdue_critical_days, 5);
+  });
+
+  test('failed sign-ins on an account are flagged by the security advisor', async () => {
+    for (let i = 0; i < 3; i++) await client().post('/auth/login').send({ email: 'tech@ai.p11.test', password: 'wrong-password-x' });
+    const run = ok(await admin.post('/ai/runs').send({ agents: ['security_governance'] }), 201);
+    assert.deepEqual(run.skipped, []);
+    const f = find(ok(await admin.get('/ai/findings')), 'sg_locked_or_failing');
+    assert.ok(f && f.evidence.failed_logins >= 3, JSON.stringify(f));
   });
 
   test('tenant isolation', async () => {

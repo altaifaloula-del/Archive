@@ -27,7 +27,8 @@ interface Summary {
 
 export default function Dashboard() {
   const { t, locale } = useI18n();
-  const { me, can } = useSession();
+  const { me, can, canAny } = useSession();
+  const [ai, setAi] = useState<{ critical: number; pendingApprovals: number } | null>(null);
   const [s, setS] = useState<Summary | null>(null);
   const [setup, setSetup] = useState<{ sector: boolean; vat: boolean; team: boolean } | null>(null);
   const [error, setError] = useState('');
@@ -36,6 +37,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!can('dashboard.view')) return;
     api<Summary>('/dashboard/summary').then(setS).catch((e) => setError(errorText(e, t)));
+    if (canAny('ai_council.view')) api<{ critical: number; pendingApprovals: number }>('/ai/overview').then(setAi).catch(() => undefined);
     if (can('settings.view') && can('users.view')) {
       Promise.all([api<any[]>('/project-types'), api<any[]>('/companies'), api<any[]>('/users')]).then(([types, cos, users]) => setSetup({
         sector: types.some((x) => x.key === 'curtains_furnishings'),
@@ -66,6 +68,8 @@ export default function Dashboard() {
             {s.quotations && <Link href="/quotations?status=pending_approval" className={`kpi-link ${s.quotations.pending_approval ? 'kpi-alert' : ''}`}><Kpi icon="quote" label={t('kpi_quotes_pending')} value={s.quotations.pending_approval} /></Link>}
             {s.quotations && <Link href="/quotations?status=sent" className="kpi-link"><Kpi icon="coins" label={`${t('kpi_quotes_sent')} · ${fmtMoney(s.quotations.sent_value, locale)}`} value={s.quotations.sent} /></Link>}
             {s.quotations && s.quotations.expired > 0 && <Link href="/quotations?status=expired" className="kpi-link kpi-alert"><Kpi icon="alert" label={t('kpi_quotes_expired')} value={s.quotations.expired} /></Link>}
+            {ai && ai.critical > 0 && <Link href="/ai" className="kpi-link kpi-alert"><Kpi icon="spark" label={t('kpi_ai_critical')} value={ai.critical} /></Link>}
+            {ai && ai.pendingApprovals > 0 && <Link href="/approvals" className="kpi-link"><Kpi icon="approve" label={t('kpi_ai_approvals')} value={ai.pendingApprovals} /></Link>}
             {s.service && s.service.open > 0 && <Link href="/maintenance?status=open" className={`kpi-link ${s.service.urgent ? 'kpi-alert' : ''}`}><Kpi icon="shield" label={s.service.urgent ? t('kpi_mr_urgent') : t('kpi_mr_open')} value={s.service.urgent || s.service.open} /></Link>}
             {s.messages && s.messages.unread > 0 && <Link href="/messages" className="kpi-link kpi-alert"><Kpi icon="contact" label={t('kpi_unread')} value={s.messages.unread} /></Link>}
             {s.finance && Number(s.finance.overdue_amount) > 0 && <Link href="/receivables" className="kpi-link kpi-alert"><Kpi icon="coins" label={`${t('kpi_ar_overdue')} · ${s.finance.overdue_invoices}`} value={fmtMoney(s.finance.overdue_amount, locale)} compact /></Link>}

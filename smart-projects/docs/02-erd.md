@@ -285,39 +285,19 @@ erDiagram
   RFQS { text number text status "draft|sent|closed|cancelled" }
 ```
 
-## 6. الاعتمادات والذكاء الاصطناعي والتكامل
+## 6. المجلس الاستشاري ✅ (المرحلة 11، الترحيل 013) — والتكامل (المرحلة 13)
 
 ```mermaid
 erDiagram
-  APPROVAL_REQUESTS {
-    uuid id PK
-    text action
-    uuid entity_id
-    text requested_by_kind "user|ai_agent"
-    text status "pending|approved|rejected"
-    uuid decided_by
-  }
-  AI_AGENTS ||--o{ AI_RUNS : performs
-  AI_RUNS ||--o{ APPROVAL_REQUESTS : proposes
-  AI_MEMORY }o--o| PROJECTS : "scoped to"
-  API_KEYS {
-    uuid id PK
-    text prefix
-    text hash
-    text[] scopes
-  }
+  AI_RUNS ||--o{ AI_FINDINGS : "raises (append-only run)"
+  AI_FINDINGS ||--o| APPROVAL_REQUESTS : "may propose"
+  PROJECTS ||--o{ AI_FINDINGS : "about"
+  PROJECTS ||--o{ AI_MEMORY : "notes, dismissals"
+  AI_AGENT_SETTINGS { text agent_key bool enabled jsonb config "thresholds" }
+  AI_RUNS { text scope "tenant|project" text engine "rules-v1" text_arr agents jsonb skipped jsonb summary uuid requested_by }
+  AI_FINDINGS { text agent_key text rule text severity "info|warning|critical" text fingerprint jsonb evidence text status "open|accepted|dismissed|superseded" uuid decided_by }
+  APPROVAL_REQUESTS { text number text action "create_task|draft_reorder_po|send_client_reminder ONLY" text required_permission jsonb payload text status "pending|executed|rejected|cancelled" uuid decided_by "a person" jsonb result }
+  AI_MEMORY { text kind "note|dismissal" text key text content }
+  API_KEYS { uuid id PK text prefix text hash text_arr scopes }
   WEBHOOK_SUBSCRIPTIONS ||--o{ WEBHOOK_DELIVERIES : sends
-  DOCUMENT_SEQUENCES {
-    uuid company_id
-    text doc_type
-    int year
-    int next_no
-  }
-  FILES {
-    uuid id PK
-    text storage_key
-    text entity
-    uuid entity_id
-    int version
-  }
 ```

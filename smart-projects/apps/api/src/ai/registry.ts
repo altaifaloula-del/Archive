@@ -745,8 +745,7 @@ const security: Agent = {
     },
     {
       key: 'sg_locked_or_failing', perm: 'users.view',
-      sql: `SELECT u.id, u.full_name, u.failed_logins, u.locked_until FROM sp.memberships m JOIN sp.users u ON u.id = m.user_id
-            WHERE m.is_active AND (u.failed_logins >= 3 OR u.locked_until > now())`,
+      sql: `SELECT user_id AS id, full_name, failed_logins, locked AS locked_until FROM sp.sign_in_alerts()`,
       make: (r) => ({
         severity: 'warning', entity: 'users', entityId: r.id, facts: [r.failed_logins, !!r.locked_until],
         titleAr: `محاولات دخول فاشلة على حساب ${r.full_name}`, titleEn: `Failed sign-ins on ${r.full_name}'s account`,
