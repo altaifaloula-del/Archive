@@ -44,6 +44,13 @@ fi
 
 (cd "$ROOT" && node --test db/tests/*.test.mjs)
 
+echo "→ rollback check: 013 alone (down, then re-apply)"
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/013_ai_council.down.sql"
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('ai_runs','ai_findings','approval_requests','ai_memory','ai_agent_settings')")" = 0 ] || { echo "013 down left tables behind"; exit 1; }
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename = 'maintenance_requests'")" = 1 ] || { echo "013 down removed earlier tables"; exit 1; }
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/013_ai_council.sql"
+echo "✓ 013 rollback and re-apply succeeded"
+
 echo "→ rollback check: 012 alone (down, then re-apply)"
 psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/012_portals_warranty.down.sql"
 [ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('files','warranties','maintenance_requests','rfqs')")" = 0 ] || { echo "012 down left tables behind"; exit 1; }

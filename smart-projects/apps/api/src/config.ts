@@ -21,4 +21,6 @@ export const config = {
   // Mutable so tests can tighten it; read on every request by the throttler.
   loginRateLimit: Number(process.env.SP_LOGIN_RATE_LIMIT ?? 10),
   apiRateLimit: Number(process.env.SP_API_RATE_LIMIT ?? 600),
+  /** External language model for the advisory council. Deferred by the owner: only 'none' (rule engine + templates) is implemented. */
+  aiProvider: process.env.SP_AI_PROVIDER ?? 'none',
 };
