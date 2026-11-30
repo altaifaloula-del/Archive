@@ -6,7 +6,9 @@ import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Card, Empty, Field, Input, Kpi, Modal, Textarea } from '@/components/ui';
 import { api } from '@/lib/api';
 import { actionLabels, errorText, fmtDate, TKey, useI18n } from '@/lib/i18n';
-import { issueText, len, loadUnit, metres, OpeningEditor, OpeningRow, unitLabel } from './OpeningEditor';
+import { useSession } from '@/lib/session';
+import { ItemRef } from '@/lib/types';
+import { CatalogChoices, issueText, len, loadUnit, metres, OpeningEditor, OpeningRow, unitLabel } from './OpeningEditor';
 
 interface Room { id: string; name: string; room_type: string | null; ceiling_height_mm: number | null; geometry: { areaMm2: number; perimeterMm: number; carpet: { totalLengthMm: number } } | null; openings: OpeningRow[] }
 interface Floor { id: string; name: string; level: number; rooms: Room[] }
@@ -15,7 +17,8 @@ export interface MeasureData {
   set: { status: 'draft' | 'submitted' | 'approved'; version: number; note: string | null; submitted_by_name: string | null; submitted_at: string | null; approved_by_name: string | null; approved_at: string | null };
   settings: Partial<CurtainSettings>;
   rights: { create: boolean; edit: boolean; delete: boolean; approve: boolean };
-  totals: { curtains: { openings: number; fabricOrderMm: number; liningOrderMm: number; trackOrderMm: number; hooks: number }; blinds: { openings: number; areaMm2: number; fabricOrderMm: number }; invalid: number; warnings: number };
+  totals: { curtains: { openings: number; fabricOrderMm: number; liningOrderMm: number; trackOrderMm: number; hooks: number }; blinds: { openings: number; areaMm2: number; fabricOrderMm: number }; invalid: number; warnings: number;
+    byItem: { itemId: string; sku: string; nameAr: string; nameEn: string | null; unit: string; quantity: number; openings: number }[] };
   approvals: { version: number; approved_at: string; approved_by_name: string | null }[];
   sites: Site[];
 }
@@ -35,6 +38,15 @@ export function MeasurementsTab({ projectId }: { projectId: string }) {
   const [note, setNote] = useState('');
   const [actionErr, setActionErr] = useState('');
   const [history, setHistory] = useState<{ opening: OpeningRow; rows: any[] } | null>(null);
+  const { canAny } = useSession();
+  const [catalog, setCatalog] = useState<CatalogChoices | null>(null);
+  useEffect(() => {
+    if (!canAny('catalog.view')) return;
+    api<{ items: ItemRef[] }>('/items?limit=500').then(({ items }) => setCatalog({
+      fabric: items.filter((i) => i.kind === 'fabric'), blind_fabric: items.filter((i) => i.kind === 'blind_fabric'),
+      lining: items.filter((i) => i.kind === 'lining'), track: items.filter((i) => i.kind === 'track'),
+    })).catch(() => undefined);
+  }, [canAny]);
 
   const load = useCallback(() => api<MeasureData>(`/projects/${projectId}/measurements`).then((x) => { setD(x); setError(''); }).catch((e) => setError(errorText(e, t))), [projectId, t]);
   useEffect(() => { void load(); setUnit(loadUnit()); }, [load]);
@@ -117,6 +129,17 @@ export function MeasurementsTab({ projectId }: { projectId: string }) {
       </div>
       {d.totals.curtains.liningOrderMm > 0 && <p className="small muted" style={{ margin: 0 }}>{t('m_total_lining')}: {metres(d.totals.curtains.liningOrderMm, locale)}</p>}
 
+      {d.totals.byItem.length > 0 && (
+        <Card title={t('m_materials')}>
+          <div className="table-wrap"><table className="table materials-table">
+            <thead><tr><th>{t('sku')}</th><th>{t('item')}</th><th>{t('m_openings_count')}</th><th>{t('m_fabric_order')}</th></tr></thead>
+            <tbody>{d.totals.byItem.map((x) => (
+              <tr key={x.itemId} data-material={x.sku}><td dir="ltr"><code>{x.sku}</code></td><td>{locale === 'ar' ? x.nameAr : x.nameEn ?? x.nameAr}</td>
+                <td className="num">{x.openings}</td><td className="num"><strong>{x.quantity} {t(`u_${x.unit}` as TKey)}</strong></td></tr>
+            ))}</tbody>
+          </table></div>
+        </Card>
+      )}
       {d.sites.length === 0 && <Card><Empty>{t('m_no_sites')}</Empty></Card>}
       {d.sites.map((s) => (
         <Card key={s.id} className="site-card" title={`${t('m_site')}: ${s.name}`} actions={draft && (
@@ -161,7 +184,8 @@ export function MeasurementsTab({ projectId }: { projectId: string }) {
                             return (
                               <tr key={o.id} data-opening={o.label}>
                                 <td><strong>{o.label}</strong>{o.quantity > 1 && <Badge tone="navy">× {o.quantity}</Badge>}
-                                  <div className="muted small">{t(`mp_${o.product}` as TKey)}{o.product === 'curtain' && o.length_type ? ` · ${t(`ml_${o.length_type}` as TKey)}` : ''}</div></td>
+                                  <div className="muted small">{t(`mp_${o.product}` as TKey)}{o.product === 'curtain' && o.length_type ? ` · ${t(`ml_${o.length_type}` as TKey)}` : ''}</div>
+                                  {o.fabric_item && <div className="small item-line"><span className="swatch" style={{ background: o.fabric_item.color_hex ?? 'transparent' }} /><span dir="ltr">{o.fabric_item.sku}</span></div>}</td>
                                 <td className="num"><bdi dir="ltr">{formatLength(o.width_mm, unit)} × {formatLength(o.height_mm, unit)}</bdi></td>
                                 <td>{t(`mm_${o.mount}` as TKey)}</td>
                                 <td className="num">{res ? len(res.product === 'curtain' ? res.trackWidthMm : res.blindWidthMm, unit, locale) : '—'}</td>
@@ -201,7 +225,7 @@ export function MeasurementsTab({ projectId }: { projectId: string }) {
 
       {editor && (
         <OpeningEditor key={editor.nonce} roomId={editor.roomId} opening={editor.opening} settings={d.settings}
-          onClose={() => { setEditor(null); setUnit(loadUnit()); }} onSaved={load} readOnly={!draft || !d.rights.edit} />
+          onClose={() => { setEditor(null); setUnit(loadUnit()); }} onSaved={load} readOnly={!draft || !d.rights.edit} catalog={catalog} />
       )}
 
       <Modal open={!!node} title={node ? t(node.kind === 'site' ? 'm_add_site' : node.kind === 'floor' ? 'm_add_floor' : 'm_add_room') : ''} onClose={() => setNode(null)}>

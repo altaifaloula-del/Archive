@@ -13,7 +13,8 @@
 | 2 — المنصة الأساسية | ✅ [التقرير](docs/04-phase-2-report.md) · [دليل التشغيل](docs/05-operations-guide.md) · [API](docs/openapi.json) |
 | 3 — CRM والمشاريع | ✅ [التقرير](docs/06-phase-3-report.md) — جهات الاتصال، المشاريع بمراحل الستائر، Kanban، Gantt |
 | 4 — محرك القياسات | ✅ [التقرير](docs/08-phase-4-report.md) · [قواعد الحساب](docs/07-curtain-calculation-rules.md) · [نموذج PDF](docs/samples/measurement-sheet-ar.pdf) |
-| 5 — الكتالوج والعينات | التالية |
+| 5 — الكتالوج والعينات | ✅ [التقرير](docs/09-phase-5-report.md) — أصناف بأسعارها، استيراد/تصدير CSV، باركود، عينات بملصقات QR، ربط القماش بالقياس |
+| 6 — التسعير وعروض الأسعار | التالية |
 
 <p align="center"><img src="docs/screenshots/dashboard-ar.png" alt="لوحة التحكم بالعربية" width="720"></p>
 

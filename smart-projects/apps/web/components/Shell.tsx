@@ -16,6 +16,8 @@ const NAV: { group?: TKey; items: NavItem[] }[] = [
       { href: '/projects', label: 'nav_projects', icon: 'folder', perms: ['projects.view'], anyScope: true },
       { href: '/my-tasks', label: 'nav_my_tasks', icon: 'checklist' },
       { href: '/contacts', label: 'nav_contacts', icon: 'contact', perms: ['contacts.view'], anyScope: true },
+      { href: '/catalog', label: 'nav_catalog', icon: 'layers', perms: ['catalog.view'], anyScope: true },
+      { href: '/samples', label: 'nav_samples', icon: 'tag', perms: ['catalog.view'], anyScope: true },
     ],
   },
   {
@@ -81,7 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <div className="nav-group" key={i}>
                 {g.group && <div className="nav-group-label">{t(g.group)}</div>}
                 {items.map((it) => {
-                  const active = it.href === '/' ? path === '/' : path.startsWith(it.href);
+                  const active = it.href === '/' ? path === '/' : path === it.href || path.startsWith(it.href + '/');
                   return (
                     <Link key={it.href} href={it.href} className={`nav-link ${active ? 'active' : ''}`}
                       aria-current={active ? 'page' : undefined} title={collapsed ? t(it.label) : undefined}>

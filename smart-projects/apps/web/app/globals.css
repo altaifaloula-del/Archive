@@ -511,3 +511,35 @@ fieldset:disabled .chip-toggle { cursor: default; opacity: .85; }
   .calc-sticky strong { color: var(--gold-500); font-size: 18px; }
   .calc-sticky.is-error { background: var(--danger); }
 }
+
+/* ================= Phase 5: catalogue & samples ================= */
+.swatch { display: inline-block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line-strong); vertical-align: middle; flex: none; }
+.clickable { cursor: pointer; }
+.cat-list { display: flex; flex-direction: column; gap: 2px; }
+.cat-list button { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; background: none; font: inherit; text-align: start; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; color: var(--ink); }
+.cat-list button:hover { background: var(--navy-100); }
+.cat-list button.active { background: var(--navy-900); color: #fff; }
+.cat-list button.active .badge { background: var(--gold-500); color: var(--navy-950); }
+.scan-input { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding-inline: 10px; background: var(--surface); }
+.scan-input .input { border: 0; box-shadow: none !important; padding-inline: 0; }
+.scan-input .icon { color: var(--muted); }
+.color-input { width: 44px; height: 42px; padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
+.item-extra { display: flex; gap: 16px; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 12px; }
+.item-extra .qr { width: 110px; flex: none; }
+.modal:has(.item-form) { width: min(860px, calc(100vw - 32px)); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.item-chip { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; background: var(--gold-100); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 13px; }
+.item-line { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.item-line .swatch { width: 14px; height: 14px; border-radius: 4px; }
+
+/* Sample labels: A4, 3 columns × 8 rows (≈ 70 × 37 mm) */
+.labels-sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; background: var(--surface); padding: 6mm; }
+.label { display: flex; gap: 3mm; align-items: center; border: 1px dashed var(--line-strong); border-radius: 2mm; padding: 2.5mm; height: 34mm; overflow: hidden; break-inside: avoid; }
+.label-qr { width: 26mm; flex: none; }
+.label-text { display: flex; flex-direction: column; gap: 1mm; min-width: 0; font-size: 10pt; position: relative; flex: 1; }
+.label-text strong { font-size: 11pt; }
+.label-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.label-text small { color: var(--muted); font-size: 8pt; }
+.label-swatch { width: 7mm; height: 7mm; border-radius: 1.5mm; border: 1px solid var(--line-strong); }
+@media print { .labels-sheet { padding: 0; } .label { border-color: #bbb; } .label-swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+@media (max-width: 720px) { .labels-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -13,6 +13,7 @@ interface Summary {
   projectsByStage?: { type_key: string; stage_key: string; name_ar: string | null; name_en: string | null; n: number }[];
   myTasks: { open: number; overdue: number; due_today: number };
   followUps?: { overdue: number; next_24h: number };
+  samples?: { out: number; overdue: number };
   recentActivity?: { id: number; occurred_at: string; action: string; entity: string; actor_name: string | null }[];
 }
 
@@ -54,6 +55,7 @@ export default function Dashboard() {
             {s.projects && <Link href="/projects?late=true" className={`kpi-link ${s.projects.late ? 'kpi-alert' : ''}`}><Kpi icon="alert" label={t('kpi_late_projects')} value={s.projects.late} /></Link>}
             <Link href="/my-tasks" className="kpi-link"><Kpi icon="checklist" label={t('kpi_my_open_tasks')} value={s.myTasks.open} /></Link>
             <Link href="/my-tasks" className={`kpi-link ${s.myTasks.overdue ? 'kpi-alert' : ''}`}><Kpi icon="calendar" label={t('kpi_my_overdue')} value={s.myTasks.overdue} /></Link>
+            {s.samples && <Link href="/samples" className={`kpi-link ${s.samples.overdue ? 'kpi-alert' : ''}`}><Kpi icon="tag" label={s.samples.overdue ? t('kpi_samples_overdue') : t('kpi_samples_out')} value={s.samples.overdue || s.samples.out} /></Link>}
           </div>
           <div className="grid grid-kpi">
             <Kpi icon="building" label={t('kpi_companies')} value={s.organisation.companies} />

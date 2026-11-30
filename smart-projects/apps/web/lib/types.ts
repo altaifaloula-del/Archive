@@ -35,3 +35,19 @@ export interface SectorSchema {
 export interface Member { membership_id: string; full_name: string }
 
 export const statusTone = (s: string) => (s === 'active' ? 'success' : s === 'on_hold' ? 'gold' : s === 'cancelled' ? 'danger' : 'neutral') as 'success' | 'gold' | 'danger' | 'neutral';
+
+export const ITEM_KINDS = ['fabric', 'lining', 'track', 'motor', 'blind_fabric', 'accessory', 'service', 'other'] as const;
+export type ItemKind = typeof ITEM_KINDS[number];
+export const UNITS = ['m', 'm2', 'each', 'set', 'roll'] as const;
+export interface Category { id: string; key: string; name_ar: string; name_en: string; kind: ItemKind; sort: number; items: number }
+export interface Item {
+  id: string; category_id: string; kind: ItemKind; sku: string; name_ar: string; name_en: string | null; description: string | null;
+  unit: typeof UNITS[number]; sale_price: string; cost_price?: string | null; margin_pct?: number | null; vat_rate: string;
+  fabric_width_mm: number | null; pattern_repeat_mm: number | null; lining_type: 'standard' | 'blackout' | 'thermal' | null;
+  color_name: string | null; color_hex: string | null; composition: string | null; weight_gsm: number | null; blackout: boolean;
+  fire_retardant: boolean; barcode: string | null; supplier_contact_id: string | null; supplier_name: string | null; supplier_sku: string | null;
+  lead_time_days: number | null; min_order_qty: string | null; is_active: boolean; category_name_ar: string; category_name_en: string;
+  samples: number;
+}
+/** Catalogue reference attached to a measured opening (no cost). */
+export interface ItemRef { id: string; sku: string; name_ar: string; name_en: string | null; kind: ItemKind; unit: string; fabric_width_mm: number | null; pattern_repeat_mm: number | null; lining_type: string | null; color_name: string | null; color_hex: string | null; sale_price: string; is_active: boolean }

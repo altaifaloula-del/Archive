@@ -155,7 +155,7 @@ erDiagram
   }
 ```
 
-## 4. الكتالوج والتسعير
+## 4. الكتالوج ✅ (item_categories, items, item_price_history, samples, sample_movements) والتسعير (المرحلة 6)
 
 ```mermaid
 erDiagram

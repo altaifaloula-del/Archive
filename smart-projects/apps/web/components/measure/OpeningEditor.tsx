@@ -6,6 +6,7 @@ import { FormEvent, useMemo, useState } from 'react';
 import { Alert, Button, Field, Input, Modal, Select, Textarea } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorText, TKey, useI18n } from '@/lib/i18n';
+import { ItemRef } from '@/lib/types';
 import { OpeningDiagram } from './OpeningDiagram';
 
 export interface OpeningRow {
@@ -13,6 +14,8 @@ export interface OpeningRow {
   mount: 'ceiling' | 'wall' | 'recess'; length_type: 'floor' | 'sill' | 'below_sill' | null; track_height_mm: number | null;
   sill_height_mm: number | null; quantity: number; params: Partial<OpeningInput>; source: string; notes: string | null;
   updated_by_name?: string | null; updated_at?: string;
+  fabric_item_id?: string | null; lining_item_id?: string | null; track_item_id?: string | null;
+  fabric_item?: ItemRef | null; lining_item?: ItemRef | null; track_item?: ItemRef | null;
   calc: { ok: boolean; result?: CurtainResult | BlindResult; issues: Issue[] };
 }
 
@@ -31,10 +34,14 @@ type F = {
   label: string; kind: string; product: 'curtain' | 'roller_blind'; mount: 'ceiling' | 'wall' | 'recess'; lengthType: 'floor' | 'sill' | 'below_sill';
   width: string; height: string; trackHeight: string; sillHeight: string; quantity: string; fullness: string; panels: '' | '1' | '2';
   fabricWidth: string; repeat: string; method: '' | 'drop' | 'railroad'; lining: string; source: string; notes: string;
+  fabricItemId: string; liningItemId: string; trackItemId: string;
 };
 
-export function OpeningEditor({ roomId, opening, settings, onClose, onSaved, readOnly = false }: {
+export type CatalogChoices = Record<'fabric' | 'blind_fabric' | 'lining' | 'track', ItemRef[]>;
+
+export function OpeningEditor({ roomId, opening, settings, onClose, onSaved, readOnly = false, catalog }: {
   roomId: string; opening: OpeningRow | null; settings: Partial<CurtainSettings>; onClose: () => void; onSaved: () => void; readOnly?: boolean;
+  catalog?: CatalogChoices | null;
 }) {
   const { t, locale } = useI18n();
   const [unit, setUnit] = useState<Unit>(loadUnit);
@@ -46,6 +53,7 @@ export function OpeningEditor({ roomId, opening, settings, onClose, onSaved, rea
     fullness: opening?.params.fullness != null ? String(opening.params.fullness) : '', panels: opening?.params.panels ? (String(opening.params.panels) as '1' | '2') : '',
     fabricWidth: fmt(opening?.params.fabricWidthMm), repeat: fmt(opening?.params.patternRepeatMm), method: opening?.params.method ?? '',
     lining: opening?.params.lining ?? 'none', source: opening?.source ?? 'manual', notes: opening?.notes ?? '',
+    fabricItemId: opening?.fabric_item_id ?? '', liningItemId: opening?.lining_item_id ?? '', trackItemId: opening?.track_item_id ?? '',
   }));
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -68,13 +76,24 @@ export function OpeningEditor({ roomId, opening, settings, onClose, onSaved, rea
     return { width: p(f.width), height: p(f.height), trackHeight: p(f.trackHeight), sillHeight: p(f.sillHeight), fabricWidth: p(f.fabricWidth), repeat: p(f.repeat) };
   }, [f, unit]);
 
+  const fabricKind = f.product === 'roller_blind' ? 'blind_fabric' : 'fabric';
+  const fabricItem = catalog?.[fabricKind].find((x) => x.id === f.fabricItemId) ?? null;
+  const liningItem = catalog?.lining.find((x) => x.id === f.liningItemId) ?? null;
+  /** What the catalogue items supply (the server applies the same rule; typed values override). */
+  const fromItems = useMemo(() => {
+    const out: Partial<OpeningInput> = {};
+    if (fabricItem?.fabric_width_mm) out.fabricWidthMm = fabricItem.fabric_width_mm;
+    if (f.product === 'curtain' && fabricItem?.pattern_repeat_mm != null) out.patternRepeatMm = fabricItem.pattern_repeat_mm;
+    if (f.product === 'curtain' && liningItem?.lining_type) out.lining = liningItem.lining_type as OpeningInput['lining'];
+    return out;
+  }, [fabricItem, liningItem, f.product]);
   const params = useMemo(() => {
     const out: Partial<OpeningInput> = {};
     if (f.product === 'curtain') {
       if (f.fullness.trim()) out.fullness = Number(f.fullness.replace(',', '.').replace('٫', '.'));
       if (f.panels) out.panels = Number(f.panels) as 1 | 2;
       if (f.method) out.method = f.method;
-      if (f.lining !== 'none') out.lining = f.lining as OpeningInput['lining'];
+      if (f.lining !== 'none' && !f.liningItemId) out.lining = f.lining as OpeningInput['lining'];
       if (parsed.repeat.mm != null) out.patternRepeatMm = parsed.repeat.mm;
     }
     if (parsed.fabricWidth.mm != null) out.fabricWidthMm = parsed.fabricWidth.mm;
@@ -84,7 +103,7 @@ export function OpeningEditor({ roomId, opening, settings, onClose, onSaved, rea
   const input: OpeningInput | null = parsed.width.mm && parsed.height.mm ? {
     product: f.product, widthMm: parsed.width.mm, heightMm: parsed.height.mm, mount: f.mount,
     lengthType: f.product === 'curtain' ? f.lengthType : undefined, trackHeightMm: parsed.trackHeight.mm, sillHeightMm: parsed.sillHeight.mm,
-    quantity: Number(f.quantity) || 1, ...params,
+    quantity: Number(f.quantity) || 1, ...fromItems, ...params,
   } : null;
   const calc = input ? calculate(input, settings) : null;
   const r = calc?.ok ? calc.result : null;
@@ -100,6 +119,11 @@ export function OpeningEditor({ roomId, opening, settings, onClose, onSaved, rea
       label: f.label, kind: f.kind, product: f.product, widthMm: input.widthMm, heightMm: input.heightMm, mount: f.mount,
       lengthType: f.product === 'curtain' ? f.lengthType : null, trackHeightMm: parsed.trackHeight.mm, sillHeightMm: parsed.sillHeight.mm,
       quantity: Number(f.quantity) || 1, params, source: f.source, notes: f.notes || null,
+      ...(catalog ? {
+        fabricItemId: f.fabricItemId || null,
+        liningItemId: f.product === 'curtain' ? f.liningItemId || null : null,
+        trackItemId: f.product === 'curtain' ? f.trackItemId || null : null,
+      } : {}),
     };
     try {
       if (opening) await api(`/openings/${opening.id}`, { method: 'PATCH', body });
@@ -157,6 +181,31 @@ export function OpeningEditor({ roomId, opening, settings, onClose, onSaved, rea
           )}</Field>
         </div>
 
+        {catalog && (
+          <div className="form form-2 catalog-pickers">
+              <Field label={t('m_fabric_item')}>{(id) => (
+                <Select id={id} value={f.fabricItemId} onChange={(e) => { const v = e.target.value; setF((p) => ({ ...p, fabricItemId: v, fabricWidth: '', repeat: '' })); }}>
+                  <option value="">{t('m_no_item')}</option>
+                  {catalog[fabricKind].map((x) => <option key={x.id} value={x.id}>{x.sku} · {locale === 'ar' ? x.name_ar : x.name_en ?? x.name_ar}{x.color_name ? ` · ${x.color_name}` : ''}</option>)}
+                </Select>
+              )}</Field>
+              {f.product === 'curtain' && <Field label={t('m_lining_item')}>{(id) => (
+                <Select id={id} value={f.liningItemId} onChange={set('liningItemId')}>
+                  <option value="">{t('m_no_item')}</option>
+                  {catalog.lining.map((x) => <option key={x.id} value={x.id}>{x.sku} · {locale === 'ar' ? x.name_ar : x.name_en ?? x.name_ar}</option>)}
+                </Select>
+              )}</Field>}
+              {f.product === 'curtain' && <Field label={t('m_track_item')}>{(id) => (
+                <Select id={id} value={f.trackItemId} onChange={set('trackItemId')}>
+                  <option value="">{t('m_no_item')}</option>
+                  {catalog.track.map((x) => <option key={x.id} value={x.id}>{x.sku} · {locale === 'ar' ? x.name_ar : x.name_en ?? x.name_ar}</option>)}
+                </Select>
+              )}</Field>}
+              {fabricItem && <div className="item-chip" data-testid="fabric-chip"><span className="swatch" style={{ background: fabricItem.color_hex ?? 'transparent' }} />
+                <span><strong>{fabricItem.sku}</strong> · {t('fabric_width')} {formatLength(fabricItem.fabric_width_mm ?? 0, unit)} {u}
+                  {fabricItem.pattern_repeat_mm ? ` · ${t('pattern_repeat')} ${formatLength(fabricItem.pattern_repeat_mm, unit)} ${u}` : ''}</span></div>}
+          </div>
+        )}
         <details className="advanced" open={!!(f.fullness || f.panels || f.fabricWidth || f.repeat || f.method || f.lining !== 'none')}>
           <summary>{t('m_advanced')}</summary>
           <div className="form form-2" style={{ marginTop: 12 }}>
@@ -170,9 +219,9 @@ export function OpeningEditor({ roomId, opening, settings, onClose, onSaved, rea
                 </Select>
               )}</Field>
             </>}
-            {lenField('fabricWidth', 'm_fabric_width', { placeholder: formatLength(f.product === 'curtain' ? DEFAULT_SETTINGS.fabricWidthMm : DEFAULT_SETTINGS.blindFabricWidthMm, unit) })}
+            {lenField('fabricWidth', 'm_fabric_width', { placeholder: formatLength(fromItems.fabricWidthMm ?? (f.product === 'curtain' ? DEFAULT_SETTINGS.fabricWidthMm : DEFAULT_SETTINGS.blindFabricWidthMm), unit) })}
             {f.product === 'curtain' && <>
-              {lenField('repeat', 'm_repeat', { placeholder: '0' })}
+              {lenField('repeat', 'm_repeat', { placeholder: formatLength(fromItems.patternRepeatMm ?? 0, unit) })}
               <Field label={t('m_method')}>{(id) => (
                 <Select id={id} value={f.method} onChange={set('method')}>
                   <option value="">{t('m_default')} ({t('mt_drop')})</option><option value="drop">{t('mt_drop')}</option><option value="railroad">{t('mt_railroad')}</option>
