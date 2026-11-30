@@ -5,16 +5,18 @@
   "type": "module",
   "scripts": {
     "test:db": "db/scripts/test-db.sh",
-    "test:api": "npm -w apps/api run build && db/scripts/test-db.sh -- npm -w apps/api test",
-    "build": "npm -w apps/api run build && npm -w apps/web run build",
+    "test:api": "npm -w packages/measure run build && npm -w apps/api run build && db/scripts/test-db.sh -- npm -w apps/api test",
+    "build": "npm -w packages/measure run build && npm -w apps/api run build && npm -w apps/web run build",
     "test:e2e": "npm run build && db/scripts/test-db.sh -- e2e/run.sh",
-    "test": "npm run test:db && npm run test:api && npm run test:e2e"
+    "test": "npm run test:measure && npm run test:db && npm run test:api && npm run test:e2e",
+    "test:measure": "npm -w packages/measure run build && npm -w packages/measure test"
   },
   "devDependencies": {
     "pg": "8.13.1",
     "playwright": "1.63.0"
   },
   "workspaces": [
+    "packages/*",
     "apps/*"
   ],
   "overrides": {
