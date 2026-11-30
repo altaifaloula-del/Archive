@@ -11,6 +11,7 @@ import { api } from '@/lib/api';
 import { errorText, fmtDate, fmtDay, TKey, useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { ProjectDetail } from '@/lib/types';
+import { PrintBrand } from '@/components/print/Brand';
 
 /** Printable measurement sheet (A4). The browser's "Save as PDF" produces the PDF. */
 export default function MeasurementSheet() {
@@ -41,7 +42,7 @@ export default function MeasurementSheet() {
       </div>
 
       <header className="sheet-head">
-        <img src="/logo-horizontal.svg" alt="SMART PROJECTS" />
+        <PrintBrand />
         <div>
           <h1>{t('m_print')}</h1>
           <div className="small">{me.tenant.name}</div>

@@ -44,6 +44,13 @@ fi
 
 (cd "$ROOT" && node --test db/tests/*.test.mjs)
 
+echo "→ rollback check: 014 alone (down, then re-apply)"
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/014_reports_documents.down.sql"
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('print_settings','report_exports')")" = 0 ] || { echo "014 down left tables behind"; exit 1; }
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename = 'ai_findings'")" = 1 ] || { echo "014 down removed earlier tables"; exit 1; }
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/014_reports_documents.sql"
+echo "✓ 014 rollback and re-apply succeeded"
+
 echo "→ rollback check: 013 alone (down, then re-apply)"
 psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/013_ai_council.down.sql"
 [ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('ai_runs','ai_findings','approval_requests','ai_memory','ai_agent_settings')")" = 0 ] || { echo "013 down left tables behind"; exit 1; }

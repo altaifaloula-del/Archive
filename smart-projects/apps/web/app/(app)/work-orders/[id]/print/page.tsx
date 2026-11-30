@@ -6,6 +6,7 @@ import { Spec, WoDetail } from '@/components/exec/wo';
 import { Alert, Button, Empty } from '@/components/ui';
 import { api } from '@/lib/api';
 import { errorText, fill, fmtDate, fmtDay, TKey, useI18n } from '@/lib/i18n';
+import { PrintBrand } from '@/components/print/Brand';
 
 /** Cutting sheet for the workshop: one block per opening with its frozen dimensions. */
 export default function CuttingSheet() {
@@ -23,7 +24,7 @@ export default function CuttingSheet() {
         <Button icon="print" onClick={() => window.print()}>{t('wo_print')}</Button>
       </div>
       <header className="sheet-head">
-        <img src="/logo-horizontal.svg" alt="SMART PROJECTS" />
+        <PrintBrand />
         <div><h1>{t('wo_sheet_title')} <bdi dir="ltr">{w.number}</bdi></h1><div className="small">{fmtDate(new Date(), locale)}</div></div>
       </header>
       <dl className="sheet-facts">

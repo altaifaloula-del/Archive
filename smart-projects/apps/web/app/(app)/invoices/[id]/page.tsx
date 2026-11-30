@@ -8,6 +8,7 @@ import { ReceiptDialog } from '@/components/fin/ReceiptDialog';
 import { Alert, Badge, Button, Empty, Field, Input, Modal, Textarea } from '@/components/ui';
 import { api } from '@/lib/api';
 import { dictionaries, errorText, fmtDay, TKey, useI18n } from '@/lib/i18n';
+import { PrintBrand } from '@/components/print/Brand';
 
 interface Line { id: string; description: string; quantity: string; unit: string; unit_price: string; discount_pct: string; vat_rate: string; net: string }
 interface Inv {
@@ -106,7 +107,7 @@ export default function InvoicePage() {
       {draft && <div className="watermark" aria-hidden>{ar.qp_draft_watermark} · {en.qp_draft_watermark}</div>}
 
       <header className="sheet-head">
-        <img src="/logo-horizontal.svg" alt="SMART PROJECTS" />
+        <PrintBrand />
         <div><h1 data-testid="invoice-title">{ar[titleKey[0]]} <span className="bi-en" lang="en" dir="ltr">{en[titleKey[1]]}</span></h1>
           {i.number && <div className="num"><bdi dir="ltr" data-testid="invoice-number">{i.number}</bdi></div>}</div>
       </header>

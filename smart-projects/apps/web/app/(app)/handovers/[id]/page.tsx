@@ -6,6 +6,7 @@ import { SignaturePad, SignaturePadHandle } from '@/components/exec/SignaturePad
 import { Alert, Button, Empty, Field, Input, Textarea } from '@/components/ui';
 import { api } from '@/lib/api';
 import { dictionaries, errorText, fmtDate, fmtDay, TKey, useI18n } from '@/lib/i18n';
+import { PrintBrand } from '@/components/print/Brand';
 
 interface Handover {
   handover: { id: string; number: string; status: string; project_id: string; summary: { location: string; label: string; product: string; quantity: number; fabric: string | null }[];
@@ -55,7 +56,7 @@ export default function HandoverPage() {
       </div>
       {!signed && <div className="watermark" aria-hidden>{ar.qp_draft_watermark} · {en.qp_draft_watermark}</div>}
       <header className="sheet-head">
-        <img src="/logo-horizontal.svg" alt="SMART PROJECTS" />
+        <PrintBrand />
         <div>
           <h1>{ar.ho_title} <span className="bi-en" lang="en" dir="ltr">{en.ho_title_en}</span></h1>
           <div className="small">{d.project.company_name_ar}{d.project.company_name_en && <span dir="ltr"> · {d.project.company_name_en}</span>}</div>

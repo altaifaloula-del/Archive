@@ -285,6 +285,16 @@ erDiagram
   RFQS { text number text status "draft|sent|closed|cancelled" }
 ```
 
+## 5هـ. التقارير والمستندات ✅ (المرحلة 12، الترحيل 014)
+
+```mermaid
+erDiagram
+  TENANTS ||--o| PRINT_SETTINGS : "paper A4|A5, orientation, company logo (<=300KB), notes, show_qr"
+  USERS ||--o{ REPORT_EXPORTS : "exported_by"
+  REPORT_EXPORTS { text number "RPT-YYYY-NNNN" text report_key jsonb params text format "csv|xlsx|print" text locale int row_count text sha256 "of the exact rows (append-only)" }
+  FILES ||--o{ FILES : "versions share document_key"
+```
+
 ## 6. المجلس الاستشاري ✅ (المرحلة 11، الترحيل 013) — والتكامل (المرحلة 13)
 
 ```mermaid

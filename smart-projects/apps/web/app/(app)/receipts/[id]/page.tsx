@@ -7,6 +7,7 @@ import { Alert, Badge, Button, Empty, Field, Modal, Textarea } from '@/component
 import { api } from '@/lib/api';
 import { dictionaries, errorText, fmtDate, fmtDay, TKey, useI18n } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
+import { PrintBrand } from '@/components/print/Brand';
 
 interface R { receipt: { id: string; number: string; project_id: string; amount: string; method: string; reference: string | null; received_on: string; notes: string | null;
   status: string; void_reason: string | null; voided_by_name: string | null; voided_at: string | null; invoice_number: string | null; created_by_name: string | null };
@@ -40,7 +41,7 @@ export default function ReceiptPage() {
       <Alert>{error}</Alert>
       {r.status === 'voided' && <div className="watermark" aria-hidden>{ar.rc_voided} · VOID</div>}
       <header className="sheet-head">
-        <img src="/logo-horizontal.svg" alt="SMART PROJECTS" />
+        <PrintBrand />
         <div><h1>{ar.rc_title} <span className="bi-en" lang="en" dir="ltr">{en.rc_title_en}</span></h1><div className="num"><bdi dir="ltr">{r.number}</bdi></div>
           <div className="small">{d.project.company_name_ar}{d.project.company_vat && <> · {ar.inv_vat_no} <bdi dir="ltr">{d.project.company_vat}</bdi></>}</div></div>
       </header>

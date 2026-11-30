@@ -35,6 +35,8 @@ const NAV: { group?: TKey; items: NavItem[] }[] = [
     items: [
       { href: '/ai', label: 'nav_ai', icon: 'spark', perms: ['ai_council.view'], anyScope: true },
       { href: '/approvals', label: 'nav_approvals', icon: 'approve', perms: ['approvals.view'], anyScope: true },
+      { href: '/reports', label: 'nav_reports', icon: 'chart', perms: ['reports.view'], anyScope: true },
+      { href: '/documents', label: 'nav_documents', icon: 'archive', perms: ['documents.view', 'finance.view', 'purchase_orders.view'], anyScope: true },
     ],
   },
   {
@@ -49,6 +51,7 @@ const NAV: { group?: TKey; items: NavItem[] }[] = [
       { href: '/settings/warehouses', label: 'nav_warehouses', icon: 'warehouse', perms: ['inventory.view'], anyScope: true },
       { href: '/settings/finance', label: 'nav_finance_settings', icon: 'coins', perms: ['settings.view'] },
       { href: '/settings/pricing', label: 'nav_pricing', icon: 'coins', perms: ['settings.view'] },
+      { href: '/settings/print', label: 'nav_print_settings', icon: 'print', perms: ['settings.view'] },
       { href: '/settings/audit', label: 'nav_audit', icon: 'history', perms: ['audit_log.view'] },
     ],
   },

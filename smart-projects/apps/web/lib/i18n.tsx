@@ -11,6 +11,7 @@ import { arExec, enExec } from './i18n-exec';
 import { arFin, enFin } from './i18n-fin';
 import { arPortal, enPortal } from './i18n-portal';
 import { aiAr, aiEn } from './i18n-ai';
+import { repAr, repEn } from './i18n-reports';
 import { dirOf, Locale, LOCALE_COOKIE } from './locale';
 
 export type { Locale } from './locale';
@@ -340,9 +341,9 @@ const enBase: typeof arBase = {
   err_last_admin: 'At least one active administrator must remain',
 };
 
-const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock, ...arExec, ...arFin, ...arPortal, ...aiAr };
+const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock, ...arExec, ...arFin, ...arPortal, ...aiAr, ...repAr };
 type Dict = typeof ar;
-const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock, ...enExec, ...enFin, ...enPortal, ...aiEn };
+const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock, ...enExec, ...enFin, ...enPortal, ...aiEn, ...repEn };
 
 export const dictionaries: Record<Locale, Dict> = { ar, en };
 export type TKey = keyof Dict;

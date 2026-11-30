@@ -7,6 +7,7 @@ import { Alert, Button, Empty } from '@/components/ui';
 import { api } from '@/lib/api';
 import { dictionaries, errorText, fmtDay, TKey, useI18n } from '@/lib/i18n';
 import type { PoDetail } from '@/components/stock/po';
+import { PrintBrand } from '@/components/print/Brand';
 
 const ar = dictionaries.ar, en = dictionaries.en;
 const Bi = ({ k }: { k: TKey }) => <>{ar[k]}<span className="bi-en" lang="en" dir="ltr">{en[k]}</span></>;
@@ -30,7 +31,7 @@ export default function PurchaseOrderPrint() {
       </div>
       {!official && <div className="watermark" aria-hidden>{ar.qp_draft_watermark} · {en.qp_draft_watermark}</div>}
       <header className="sheet-head">
-        <img src="/logo-horizontal.svg" alt="SMART PROJECTS" />
+        <PrintBrand />
         <div>
           <h1>{ar.po_print_title} <span className="bi-en" lang="en" dir="ltr">{en.po_print_title_en}</span></h1>
           <div className="small">{d.company?.name_ar}{d.company?.name_en ? <span dir="ltr"> · {d.company.name_en}</span> : null}</div>

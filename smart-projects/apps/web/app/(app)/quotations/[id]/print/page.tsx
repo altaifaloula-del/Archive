@@ -8,6 +8,7 @@ import { groupLines, QDetail } from '@/components/quote/types';
 import { Alert, Button, Empty } from '@/components/ui';
 import { api } from '@/lib/api';
 import { dictionaries, errorText, fmtDay, TKey, useI18n } from '@/lib/i18n';
+import { PrintBrand } from '@/components/print/Brand';
 
 const ar = dictionaries.ar, en = dictionaries.en;
 /** Both languages on one line: Arabic first, English after a separator (the document is bilingual whatever the UI language). */
@@ -49,7 +50,7 @@ function QuotationPrint() {
       {!official && <div className="watermark" aria-hidden>{ar.qp_draft_watermark} · {en.qp_draft_watermark}</div>}
 
       <header className="sheet-head">
-        <img src="/logo-horizontal.svg" alt="SMART PROJECTS" />
+        <PrintBrand />
         <div>
           <h1>{ar.qp_title} <span className="bi-en" lang="en" dir="ltr">{en.qp_title_en}</span></h1>
           <div className="small">{d.company?.name_ar}{d.company?.name_en ? <span dir="ltr"> · {d.company.name_en}</span> : null}</div>
