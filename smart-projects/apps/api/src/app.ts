@@ -18,6 +18,8 @@ import { StockController } from './inventory/stock.controller';
 import { WorkOrdersController } from './execution/work-orders.controller';
 import { InstallationController } from './execution/installation.controller';
 import { FinanceController } from './finance/finance.controller';
+import { ServiceController } from './service/service.controller';
+import { PortalController } from './service/portal.controller';
 import { SupplierFinanceController } from './finance/supplier.controller';
 import { ProjectsController } from './projects/projects.controller';
 import { TasksController } from './tasks/tasks.controller';
@@ -36,7 +38,8 @@ import { UsersController } from './users/users.controller';
   controllers: [AuthController, OrgController, UsersController, RolesController, AuditController, ProjectTypesController,
     DashboardController, ContactsController, ProjectsController, TasksController, MeasurementsController,
     CatalogController, SamplesController, QuotationsController, PurchaseOrdersController, StockController,
-    WorkOrdersController, InstallationController, FinanceController, SupplierFinanceController],
+    WorkOrdersController, InstallationController, FinanceController, SupplierFinanceController,
+    ServiceController, PortalController],
   providers: [
     Db,
     { provide: APP_GUARD, useClass: ThrottlerGuard }, // runs first: rate limit before any DB work
@@ -51,7 +54,7 @@ export function openApiDocument(app: INestApplication): OpenAPIObject {
     .setTitle('SMART PROJECTS API')
     .setDescription('Standalone project-management platform. Session cookie `sp_session`; state-changing requests '
       + 'must send header `X-SP-CSRF: 1`. All data is scoped to the tenant of the session.')
-    .setVersion('0.9.0')
+    .setVersion('0.10.0')
     .addCookieAuth('sp_session')
     .build();
   return SwaggerModule.createDocument(app, doc);
@@ -64,7 +67,7 @@ export async function createApp(): Promise<NestExpressApplication> {
   app.use(cookieParser());
   // JSON up to 6 MB (supplier price lists, signatures); images are sent as raw bytes to the photo upload routes.
   app.useBodyParser('json', { limit: '6mb' });
-  app.useBodyParser('raw', { type: ['image/jpeg', 'image/png', 'image/webp'], limit: '6mb' });
+  app.useBodyParser('raw', { type: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], limit: '11mb' });
   app.disable('x-powered-by');
   SwaggerModule.setup('docs', app, () => openApiDocument(app));
   return app;

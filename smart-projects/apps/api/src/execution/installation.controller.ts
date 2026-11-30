@@ -359,6 +359,13 @@ export class InstallationController {
         `UPDATE sp.handovers SET status = 'signed', client_name = $2, client_mobile = coalesce($3, client_mobile), remarks = coalesce($4, remarks),
                 signature_png = $5, signed_at = now() WHERE id = $1`, [id, b.clientName, b.clientMobile ?? null, b.remarks ?? null, png]);
       await advanceStage(c, h.project_id, 'handover', `توقيع محضر التسليم ${h.number} من العميل ${b.clientName}`);
+      // The warranty starts with the first signed handover of the project.
+      const s = await executionSettings(c);
+      if (s.warrantyMonths > 0) {
+        await c.query(`INSERT INTO sp.warranties (project_id, handover_id, starts_on, ends_on, terms)
+                       VALUES ($1, $2, sp.today(), (sp.today() + make_interval(months => $3))::date, $4) ON CONFLICT (tenant_id, project_id) DO NOTHING`,
+          [h.project_id, id, s.warrantyMonths, s.warrantyTerms]);
+      }
       return { status: 'signed' };
     });
   }

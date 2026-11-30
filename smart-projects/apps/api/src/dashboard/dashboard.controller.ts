@@ -96,6 +96,15 @@ export class DashboardController {
         out.payments = (await c.query(
           "SELECT count(*)::int AS pending FROM sp.supplier_payments WHERE status = 'pending' AND requested_by <> sp.current_user_id()")).rows[0];
       }
+      if (await anyScope('warranty.view')) {
+        out.service = (await c.query(
+          `SELECT count(*) FILTER (WHERE status = 'open')::int open, count(*) FILTER (WHERE status = 'open' AND priority = 'urgent')::int urgent,
+                  count(*) FILTER (WHERE status = 'scheduled')::int scheduled
+           FROM sp.maintenance_requests r WHERE sp.can_project('warranty.view', r.project_id)`)).rows[0];
+      }
+      if (await anyScope('contacts.view')) {
+        out.messages = (await c.query("SELECT count(*)::int unread FROM sp.portal_messages WHERE direction = 'from_contact' AND read_at IS NULL")).rows[0];
+      }
       if (await can('audit_log.view')) {
         out.recentActivity = (await c.query(
           `SELECT a.id, a.occurred_at, a.action, a.entity, u.full_name AS actor_name

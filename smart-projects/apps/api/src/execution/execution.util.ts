@@ -12,8 +12,17 @@ export const DEFAULT_CHECKLIST: { label: string; required: boolean }[] = [
   { label: 'تنظيف المكان وإزالة المخلفات', required: true },
   { label: 'صور بعد التركيب لكل غرفة', required: false },
 ];
+export const DEFAULT_MAINTENANCE_CHECKLIST: { label: string; required: boolean }[] = [
+  { label: 'معاينة العطل وتوثيقه بالصور', required: true },
+  { label: 'إصلاح العطل أو استبدال القطعة', required: true },
+  { label: 'تجربة التشغيل أمام العميل', required: true },
+];
+const Checklist = z.array(z.object({ label: z.string().trim().min(1).max(200), required: z.boolean().default(true) })).min(1).max(40);
 export const ExecutionSettings = z.object({
-  checklist: z.array(z.object({ label: z.string().trim().min(1).max(200), required: z.boolean().default(true) })).min(1).max(40).default(DEFAULT_CHECKLIST),
+  checklist: Checklist.default(DEFAULT_CHECKLIST),
+  maintenanceChecklist: Checklist.default(DEFAULT_MAINTENANCE_CHECKLIST),
+  warrantyMonths: z.number().int().min(0).max(120).default(24),
+  warrantyTerms: z.string().trim().max(2000).default('يشمل الضمان عيوب التصنيع والتركيب والمحركات، ولا يشمل سوء الاستخدام أو التلف الناتج عن الماء أو الشمس المباشرة على الأقمشة.'),
 });
 export type ExecutionSettings = z.infer<typeof ExecutionSettings>;
 
@@ -42,11 +51,11 @@ const MAGIC: Record<string, (b: Buffer) => boolean> = {
 export const MAX_PHOTO = 5 * 1024 * 1024;
 
 /** The declared type must match the file's own signature; anything else is refused. */
-export function checkImage(body: unknown, contentType: string | undefined) {
+export function checkImage(body: unknown, contentType: string | undefined, max = MAX_PHOTO) {
   const type = (contentType ?? '').split(';')[0].trim().toLowerCase();
   if (!MAGIC[type]) throw new BadRequestException({ error: 'unsupported_image_type' });
   if (!Buffer.isBuffer(body) || !body.length) throw new BadRequestException({ error: 'empty_file' });
-  if (body.length > MAX_PHOTO) throw new BadRequestException({ error: 'file_too_large', max: MAX_PHOTO });
+  if (body.length > max) throw new BadRequestException({ error: 'file_too_large', max });
   if (!MAGIC[type](body)) throw new BadRequestException({ error: 'not_an_image' });
   return { type, data: body, sha256: createHash('sha256').update(body).digest('hex') };
 }
@@ -62,3 +71,16 @@ export function decodeSignature(dataUrl: string) {
 
 export const safeFilename = (s: string | undefined, fallback: string) =>
   (s ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 120) || fallback;
+
+const PDF = (b: Buffer) => b.length > 5 && b.subarray(0, 5).toString('latin1') === '%PDF-';
+/** Images or PDF, the declared type must match the file's own signature. At most 10 MB. */
+export function checkFile(body: unknown, contentType: string | undefined, max = 10 * 1024 * 1024) {
+  const type = (contentType ?? '').split(';')[0].trim().toLowerCase();
+  if (type === 'application/pdf') {
+    if (!Buffer.isBuffer(body) || !body.length) throw new BadRequestException({ error: 'empty_file' });
+    if (body.length > max) throw new BadRequestException({ error: 'file_too_large', max });
+    if (!PDF(body)) throw new BadRequestException({ error: 'not_a_pdf' });
+    return { type, data: body, sha256: createHash('sha256').update(body).digest('hex') };
+  }
+  return checkImage(body, contentType, max);
+}
