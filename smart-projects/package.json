@@ -1,0 +1,12 @@
+{
+  "name": "smart-projects",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test:db": "db/scripts/test-db.sh"
+  },
+  "devDependencies": {
+    "pg": "8.13.1"
+  }
+}

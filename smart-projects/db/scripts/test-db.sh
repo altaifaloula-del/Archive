@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Starts a throwaway PostgreSQL cluster, applies migrations as a non-superuser owner,
+# and runs the database tests as the restricted API role.
+# If PG_ADMIN_URL is set (e.g. in CI), it uses that server instead of a temporary cluster.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+DB=sp_test_$$
+
+if [ -z "${PG_ADMIN_URL:-}" ]; then
+  PGBIN="$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)"
+  [ -x "$PGBIN/initdb" ] || PGBIN="$(dirname "$(command -v initdb)")"
+  DATA="$(mktemp -d)"; PORT=$((20000 + RANDOM % 10000))
+  RUN=(); if [ "$(id -u)" = 0 ]; then chown postgres "$DATA"; RUN=(runuser -u postgres --); fi
+  "${RUN[@]}" "$PGBIN/initdb" -D "$DATA" -U postgres -A trust -E UTF8 >/dev/null
+  "${RUN[@]}" "$PGBIN/pg_ctl" -D "$DATA" -o "-p $PORT -k $DATA -c listen_addresses=''" -w start >/dev/null
+  trap '"${RUN[@]}" "$PGBIN/pg_ctl" -D "$DATA" -m immediate stop >/dev/null; rm -rf "$DATA"' EXIT
+  PG_ADMIN_URL="postgresql://postgres@/postgres?host=$DATA&port=$PORT"
+  base="postgresql://%s@/$DB?host=$DATA&port=$PORT"
+else
+  base="${PG_ADMIN_URL%/*}/$DB"; base="${base/\/\/*@/\/\/%s@}"
+fi
+
+psql "$PG_ADMIN_URL" -v ON_ERROR_STOP=1 -q <<SQL
+DO \$\$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='sp_owner') THEN CREATE ROLE sp_owner LOGIN PASSWORD 'sp_owner'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='sp_app') THEN CREATE ROLE sp_app NOLOGIN NOBYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='sp_api') THEN CREATE ROLE sp_api LOGIN PASSWORD 'sp_api' NOBYPASSRLS IN ROLE sp_app; END IF;
+END \$\$;
+CREATE DATABASE $DB OWNER sp_owner;
+SQL
+
+export OWNER_URL="$(printf "$base" sp_owner:sp_owner)"
+export API_URL="$(printf "$base" sp_api:sp_api)"
+"$ROOT/db/scripts/migrate.sh"
+(cd "$ROOT" && node --test db/tests/*.test.mjs)
+
+echo "→ rollback check: down migration, then re-apply"
+ADMIN_DB_URL="$(printf %s "$PG_ADMIN_URL" | sed -E "s#/postgres(\?|$)#/$DB\1#")"
+psql "$ADMIN_DB_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/001_core_platform.down.sql"
+left=$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM information_schema.schemata WHERE schema_name='sp'")
+[ "$left" = 0 ] || { echo "rollback left schema sp behind"; exit 1; }
+psql "$PG_ADMIN_URL" -q -c "CREATE ROLE sp_app NOLOGIN NOBYPASSRLS; GRANT sp_app TO sp_api;"
+"$ROOT/db/scripts/migrate.sh"
+echo "✓ rollback and re-apply succeeded"

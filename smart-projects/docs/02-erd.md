@@ -1,0 +1,243 @@
+# SMART PROJECTS — مخطط قاعدة البيانات (ERD)
+
+> كل جدول أدناه (عدا `tenants` و`users` و`permissions`) يحمل `tenant_id` وخاضع لـ RLS.
+> الجداول المعلَّمة ✅ مُنفذة فعلياً في `db/migrations/001_core_platform.sql` و`002_rbac_seed.sql` ومختبرة. البقية تصميم للمراحل القادمة.
+
+## 1. المنصة الأساسية ✅
+
+```mermaid
+erDiagram
+  TENANTS ||--o{ COMPANIES : owns
+  COMPANIES ||--o{ BRANCHES : has
+  TENANTS ||--o{ MEMBERSHIPS : has
+  USERS ||--o{ MEMBERSHIPS : joins
+  TENANTS ||--o{ ROLES : defines
+  ROLES ||--o{ ROLE_PERMISSIONS : grants
+  PERMISSIONS ||--o{ ROLE_PERMISSIONS : in
+  MEMBERSHIPS ||--o{ ROLE_ASSIGNMENTS : holds
+  ROLES ||--o{ ROLE_ASSIGNMENTS : assigned
+  TENANTS ||--o{ AUDIT_LOG : records
+  TENANTS ||--o{ PROJECT_TYPES : configures
+  TENANTS ||--o{ CONTACTS : has
+  BRANCHES ||--o{ PROJECTS : runs
+  PROJECT_TYPES ||--o{ PROJECTS : classifies
+  CONTACTS ||--o{ PROJECTS : "client of"
+
+  TENANTS {
+    uuid id PK
+    text name
+    text plan
+    text status
+  }
+  COMPANIES {
+    uuid id PK
+    uuid tenant_id FK
+    text name_ar
+    text name_en
+    text vat_number
+    char currency
+  }
+  BRANCHES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid company_id FK
+    text code
+    text name_ar
+  }
+  USERS {
+    uuid id PK
+    citext email UK
+    text full_name
+    text locale
+    bool mfa_enabled
+  }
+  MEMBERSHIPS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid user_id FK
+    text kind "staff|customer|supplier"
+  }
+  ROLES {
+    uuid id PK
+    uuid tenant_id FK
+    text key
+    text name_ar
+    bool is_system
+  }
+  PERMISSIONS {
+    text key PK "module.action"
+  }
+  ROLE_ASSIGNMENTS {
+    uuid id PK
+    uuid membership_id FK
+    uuid role_id FK
+    text scope_type "tenant|company|branch|project"
+    uuid scope_id
+  }
+  AUDIT_LOG {
+    bigint id PK
+    uuid tenant_id
+    uuid actor_user_id
+    text actor_kind "user|ai_agent|system|integration"
+    text action
+    text entity
+    uuid entity_id
+    jsonb before
+    jsonb after
+  }
+  PROJECT_TYPES {
+    uuid id PK
+    uuid tenant_id FK
+    text key
+    jsonb default_stages
+    jsonb custom_fields_schema
+  }
+  CONTACTS {
+    uuid id PK
+    uuid tenant_id FK
+    text kind "customer|supplier|contractor|engineer|designer|consultant"
+    text name
+  }
+  PROJECTS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid branch_id FK
+    uuid project_type_id FK
+    uuid client_contact_id FK
+    text code
+    text status
+    jsonb custom_fields
+  }
+```
+
+## 2. المشاريع والمواقع
+
+```mermaid
+erDiagram
+  PROJECTS ||--o{ PROJECT_STAGES : has
+  PROJECT_STAGES ||--o{ TASKS : contains
+  TASKS ||--o{ TASK_DEPENDENCIES : "depends on"
+  PROJECTS ||--o{ CHANGE_ORDERS : has
+  PROJECTS ||--o{ RISKS : tracks
+  PROJECTS ||--o{ MEETINGS : records
+  PROJECTS ||--o{ SITES : at
+  SITES ||--o{ FLOORS : has
+  FLOORS ||--o{ SPACES : has
+  SPACES ||--o{ SURFACES : "walls/floor/ceiling"
+  SURFACES ||--o{ OPENINGS : "doors/windows"
+```
+
+## 3. القياسات والتصميم
+
+```mermaid
+erDiagram
+  SPACES ||--o{ MEASUREMENT_SETS : measured
+  MEASUREMENT_SETS ||--o{ MEASUREMENTS : contains
+  MEASUREMENT_SETS ||--o{ MEASUREMENT_REVISIONS : versioned
+  MEASUREMENTS {
+    uuid id PK
+    text kind "length|area|angle|arc|polygon"
+    bigint value_mm
+    jsonb geometry
+    text source "manual|camera|ar|lidar|laser"
+  }
+  MEASUREMENT_SETS {
+    uuid id PK
+    text status "draft|submitted|approved"
+    uuid approved_by
+  }
+  SPACES ||--o{ DESIGN_OPTIONS : proposes
+  DESIGN_OPTIONS ||--o{ DESIGN_ITEMS : "uses products"
+  DESIGN_OPTIONS {
+    uuid id PK
+    int version
+    text status "draft|sent|client_approved"
+  }
+```
+
+## 4. الكتالوج والتسعير
+
+```mermaid
+erDiagram
+  ITEM_CATEGORIES ||--o{ ITEMS : groups
+  ITEMS ||--o{ ITEM_VARIANTS : "color/size"
+  ITEMS ||--o{ SUPPLIER_PRICES : "priced by"
+  UNITS ||--o{ ITEMS : "measured in"
+  PROJECTS ||--o{ QUOTATIONS : has
+  QUOTATIONS ||--o{ QUOTATION_VERSIONS : versioned
+  QUOTATION_VERSIONS ||--o{ QUOTATION_LINES : contains
+  QUOTATION_LINES }o--|| ITEMS : prices
+  QUOTATION_LINES }o--o| MEASUREMENTS : "qty from"
+  QUOTATION_LINES {
+    numeric qty
+    numeric unit_cost
+    numeric waste_pct
+    numeric labor
+    numeric install
+    numeric margin_pct
+    numeric discount
+    numeric tax_rate
+  }
+```
+
+## 5. المشتريات والمخزون والتنفيذ والمالية
+
+```mermaid
+erDiagram
+  PROJECTS ||--o{ PURCHASE_REQUESTS : raises
+  PURCHASE_REQUESTS ||--o{ RFQS : "sent as"
+  RFQS ||--o{ SUPPLIER_QUOTES : receives
+  SUPPLIER_QUOTES ||--o| PURCHASE_ORDERS : "awarded to"
+  PURCHASE_ORDERS ||--o{ GOODS_RECEIPTS : received
+  WAREHOUSES ||--o{ STOCK_LOCATIONS : has
+  STOCK_LOCATIONS ||--o{ STOCK_MOVES : "from/to"
+  ITEMS ||--o{ STOCK_MOVES : moves
+  STOCK_MOVES }o--o| PROJECTS : "reserved/issued to"
+  PROJECTS ||--o{ WORK_ORDERS : executes
+  WORK_ORDERS ||--o{ INSTALL_TASKS : contains
+  INSTALL_TASKS ||--o{ CHECKLIST_RESULTS : inspected
+  PROJECTS ||--o{ INVOICES : bills
+  INVOICES ||--o{ PAYMENTS : settled
+  PROJECTS ||--o{ COST_ENTRIES : "actual costs"
+  PROJECTS ||--o{ WARRANTIES : covers
+  WARRANTIES ||--o{ SERVICE_REQUESTS : receives
+```
+
+المخزون يُحسب من `STOCK_MOVES` (دفتر حركات غير قابل للتعديل)، لا من رصيد يُعدَّل يدوياً، فيبقى سجل حركة كل صنف كاملاً حتى تركيبه.
+
+## 6. الاعتمادات والذكاء الاصطناعي والتكامل
+
+```mermaid
+erDiagram
+  APPROVAL_REQUESTS {
+    uuid id PK
+    text action
+    uuid entity_id
+    text requested_by_kind "user|ai_agent"
+    text status "pending|approved|rejected"
+    uuid decided_by
+  }
+  AI_AGENTS ||--o{ AI_RUNS : performs
+  AI_RUNS ||--o{ APPROVAL_REQUESTS : proposes
+  AI_MEMORY }o--o| PROJECTS : "scoped to"
+  API_KEYS {
+    uuid id PK
+    text prefix
+    text hash
+    text[] scopes
+  }
+  WEBHOOK_SUBSCRIPTIONS ||--o{ WEBHOOK_DELIVERIES : sends
+  DOCUMENT_SEQUENCES {
+    uuid company_id
+    text doc_type
+    int year
+    int next_no
+  }
+  FILES {
+    uuid id PK
+    text storage_key
+    text entity
+    uuid entity_id
+    int version
+  }
+```

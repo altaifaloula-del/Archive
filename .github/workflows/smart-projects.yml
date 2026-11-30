@@ -1,0 +1,33 @@
+name: SMART PROJECTS
+on:
+  push:
+    paths: ['smart-projects/**', '.github/workflows/smart-projects.yml']
+  pull_request:
+    paths: ['smart-projects/**', '.github/workflows/smart-projects.yml']
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: smart-projects
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: smart-projects/package-lock.json
+      - run: npm ci
+      - name: Migrations, tenant isolation, RBAC, audit and rollback tests
+        env:
+          PG_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: npm run test:db
