@@ -44,6 +44,13 @@ fi
 
 (cd "$ROOT" && node --test db/tests/*.test.mjs)
 
+echo "→ rollback check: 009 alone (down, then re-apply)"
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/009_procurement_inventory.down.sql"
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename LIKE 'stock%'")" = 0 ] || { echo "009 down left tables behind"; exit 1; }
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename = 'quotations'")" = 1 ] || { echo "009 down removed earlier tables"; exit 1; }
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/009_procurement_inventory.sql"
+echo "✓ 009 rollback and re-apply succeeded"
+
 echo "→ rollback check: down migration, then re-apply"
 ADMIN_DB_URL="$(printf %s "$PG_ADMIN_URL" | sed -E "s#/postgres(\?|$)#/$DB\1#")"
 psql "$ADMIN_DB_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/001_core_platform.down.sql"

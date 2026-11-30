@@ -62,6 +62,18 @@ export class DashboardController {
            FROM sp.quotations q JOIN sp.quotation_versions v ON v.quotation_id = q.id
            WHERE v.status IN ('pending_approval','sent') AND sp.can_project('quotations.view', q.project_id)`)).rows[0];
       }
+      if (await anyScope('purchase_orders.view')) {
+        out.purchasing = (await c.query(
+          `SELECT count(*) FILTER (WHERE status = 'pending_approval')::int pending_approval,
+                  count(*) FILTER (WHERE status IN ('approved','sent','partially_received'))::int open,
+                  count(*) FILTER (WHERE status IN ('approved','sent','partially_received') AND expected_date < sp.today())::int overdue
+           FROM sp.purchase_orders po
+           WHERE sp.has_permission($1, 'purchase_orders.view') OR (po.project_id IS NOT NULL AND sp.can_project('purchase_orders.view', po.project_id))`, [ctx.userId])).rows[0];
+      }
+      if (await anyScope('inventory.view')) {
+        out.stock = (await c.query(
+          `SELECT count(*) FILTER (WHERE min_qty IS NOT NULL AND quantity <= min_qty)::int low FROM sp.stock_levels`)).rows[0];
+      }
       if (await can('audit_log.view')) {
         out.recentActivity = (await c.query(
           `SELECT a.id, a.occurred_at, a.action, a.entity, u.full_name AS actor_name
