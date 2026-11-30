@@ -13,6 +13,7 @@
 | **المجموع** | **382** | **382** | **0** |
 
 ### فحوص قاعدة البيانات الإضافية (test-db.sh)
+- ✓ 018 down succeeded
 - ✓ 017 down succeeded; checking 016…009 on the schema they were written for
 - ✓ 016 rollback and re-apply succeeded
 - ✓ 015 rollback and re-apply succeeded
@@ -22,9 +23,10 @@
 - ✓ 010 rollback and re-apply succeeded
 - ✓ 009 rollback and re-apply succeeded
 - ✓ 017 rollback and re-apply succeeded
+- ✓ 018 rollback and re-apply succeeded
 - ✓ rollback and re-apply succeeded
 - ✓ migration tracking (apply once, checksum guard, --rollback)
-- ✓ restored: 2 organisations, 17 migrations
+- ✓ restored: 2 organisations, 18 migrations
 - ✓ backup and restore: 78 tables identical, row-level security intact, damaged archive and non-empty target refused
 
 ## القائمة الكاملة
