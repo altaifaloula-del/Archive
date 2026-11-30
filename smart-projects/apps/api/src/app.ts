@@ -1,0 +1,52 @@
+import 'reflect-metadata';
+import { INestApplication, Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import { AuditController } from './audit/audit.controller';
+import { AuthController } from './auth/auth.controller';
+import { SessionGuard } from './auth/session.guard';
+import { ErrorFilter } from './common/http';
+import { config } from './config';
+import { DashboardController } from './dashboard/dashboard.controller';
+import { Db } from './db/db.service';
+import { OrgController } from './org/org.controller';
+import { ProjectTypesController } from './project-types/project-types.controller';
+import { RolesController } from './roles/roles.controller';
+import { UsersController } from './users/users.controller';
+
+@Module({
+  imports: [ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: () => config.apiRateLimit }])],
+  controllers: [AuthController, OrgController, UsersController, RolesController, AuditController, ProjectTypesController, DashboardController],
+  providers: [
+    Db,
+    { provide: APP_GUARD, useClass: ThrottlerGuard }, // runs first: rate limit before any DB work
+    { provide: APP_GUARD, useClass: SessionGuard },
+    { provide: APP_FILTER, useClass: ErrorFilter },
+  ],
+})
+export class AppModule {}
+
+export function openApiDocument(app: INestApplication): OpenAPIObject {
+  const doc = new DocumentBuilder()
+    .setTitle('SMART PROJECTS API')
+    .setDescription('Standalone project-management platform. Session cookie `sp_session`; state-changing requests '
+      + 'must send header `X-SP-CSRF: 1`. All data is scoped to the tenant of the session.')
+    .setVersion('0.2.0')
+    .addCookieAuth('sp_session')
+    .build();
+  return SwaggerModule.createDocument(app, doc);
+}
+
+export async function createApp(): Promise<NestExpressApplication> {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: ['error', 'warn'] });
+  if (process.env.SP_TRUST_PROXY) app.set('trust proxy', process.env.SP_TRUST_PROXY);
+  app.use(helmet());
+  app.use(cookieParser());
+  app.disable('x-powered-by');
+  SwaggerModule.setup('docs', app, () => openApiDocument(app));
+  return app;
+}

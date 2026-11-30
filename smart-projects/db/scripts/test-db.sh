@@ -32,6 +32,16 @@ SQL
 export OWNER_URL="$(printf "$base" sp_owner:sp_owner)"
 export API_URL="$(printf "$base" sp_api:sp_api)"
 "$ROOT/db/scripts/migrate.sh"
+
+# `test-db.sh -- <command>` runs <command> against the fresh database instead of the DB tests.
+if [ "${1:-}" = "--" ]; then
+  shift
+  export DATABASE_URL="$API_URL"
+  export SP_SECRET_KEY="${SP_SECRET_KEY:-$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))")}"
+  (cd "$ROOT" && "$@")
+  exit $?
+fi
+
 (cd "$ROOT" && node --test db/tests/*.test.mjs)
 
 echo "→ rollback check: down migration, then re-apply"

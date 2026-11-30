@@ -4,9 +4,14 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test:db": "db/scripts/test-db.sh"
+    "test:db": "db/scripts/test-db.sh",
+    "test:api": "npm -w apps/api run build && db/scripts/test-db.sh -- npm -w apps/api test",
+    "build": "npm -w apps/api run build && npm -w apps/web run build"
   },
   "devDependencies": {
     "pg": "8.13.1"
-  }
+  },
+  "workspaces": [
+    "apps/*"
+  ]
 }

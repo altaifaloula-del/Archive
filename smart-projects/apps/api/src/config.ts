@@ -1,0 +1,24 @@
+// Runtime configuration, read from the environment. Fails fast on missing secrets.
+function required(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`Missing required environment variable ${name}`);
+  return v;
+}
+
+function secretKey(): Buffer {
+  const k = Buffer.from(required('SP_SECRET_KEY'), 'base64');
+  if (k.length !== 32) throw new Error('SP_SECRET_KEY must be 32 bytes, base64-encoded (openssl rand -base64 32)');
+  return k;
+}
+
+export const config = {
+  get databaseUrl() { return required('DATABASE_URL'); },
+  get secretKey() { return secretKey(); },
+  port: Number(process.env.PORT ?? 4000),
+  production: process.env.NODE_ENV === 'production',
+  sessionCookie: 'sp_session',
+  sessionTtlHours: Number(process.env.SP_SESSION_TTL_HOURS ?? 12),
+  // Mutable so tests can tighten it; read on every request by the throttler.
+  loginRateLimit: Number(process.env.SP_LOGIN_RATE_LIMIT ?? 10),
+  apiRateLimit: Number(process.env.SP_API_RATE_LIMIT ?? 600),
+};
