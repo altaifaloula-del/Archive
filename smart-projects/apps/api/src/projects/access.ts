@@ -26,5 +26,6 @@ export async function projectRights(c: PoolClient, projectId: string) {
     viewProcurement: can['procurement.view'] || can['purchase_orders.view'] || can['inventory.view'],
     viewCosts: can['finance.view'] || can['catalog.edit'],
     viewExecution: can['execution.view'],
+    viewFinance: can['finance.view'],
   };
 }

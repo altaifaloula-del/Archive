@@ -82,6 +82,20 @@ export class DashboardController {
                   (SELECT count(*) FROM sp.work_orders w WHERE w.status IN ('released','in_progress') AND w.due_date < sp.today()
                      AND sp.can_project('execution.view', w.project_id))::int AS work_orders_overdue`)).rows[0];
       }
+      if (await anyScope('finance.view')) {
+        out.finance = (await c.query(
+          `SELECT coalesce(sum(balance) FILTER (WHERE due_date < sp.today()), 0)::numeric(14,2)::text AS overdue_amount,
+                  count(*) FILTER (WHERE due_date < sp.today())::int AS overdue_invoices,
+                  coalesce(sum(balance), 0)::numeric(14,2)::text AS receivable,
+                  (SELECT count(*) FROM sp.supplier_invoices WHERE status = 'draft')::int AS supplier_invoices_to_approve
+           FROM (SELECT i.due_date, i.total - sp.invoice_credited(i.id)
+                   - coalesce((SELECT sum(amount) FROM sp.receipts r WHERE r.invoice_id = i.id AND r.status = 'posted'), 0) AS balance
+                 FROM sp.invoices i WHERE i.kind = 'invoice' AND i.status = 'issued' AND sp.can_project('finance.view', i.project_id)) x WHERE balance > 0`)).rows[0];
+      }
+      if (await anyScope('payments.approve')) {
+        out.payments = (await c.query(
+          "SELECT count(*)::int AS pending FROM sp.supplier_payments WHERE status = 'pending' AND requested_by <> sp.current_user_id()")).rows[0];
+      }
       if (await can('audit_log.view')) {
         out.recentActivity = (await c.query(
           `SELECT a.id, a.occurred_at, a.action, a.entity, u.full_name AS actor_name
