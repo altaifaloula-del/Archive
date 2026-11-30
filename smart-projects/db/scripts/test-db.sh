@@ -44,6 +44,13 @@ fi
 
 (cd "$ROOT" && node --test db/tests/*.test.mjs)
 
+echo "→ rollback check: 012 alone (down, then re-apply)"
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/012_portals_warranty.down.sql"
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('files','warranties','maintenance_requests','rfqs')")" = 0 ] || { echo "012 down left tables behind"; exit 1; }
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename = 'invoices'")" = 1 ] || { echo "012 down removed earlier tables"; exit 1; }
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/012_portals_warranty.sql"
+echo "✓ 012 rollback and re-apply succeeded"
+
 echo "→ rollback check: 011 alone (down, then re-apply)"
 psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/011_finance.down.sql"
 [ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('invoices','receipts','supplier_invoices','supplier_payments')")" = 0 ] || { echo "011 down left tables behind"; exit 1; }
