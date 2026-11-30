@@ -1,0 +1,16 @@
+# /etc/systemd/system/smart-projects-web.service (example)
+[Unit]
+Description=SMART PROJECTS web
+After=network.target smart-projects-api.service
+[Service]
+User=smartprojects
+WorkingDirectory=/opt/smart-projects/apps/web
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node /opt/smart-projects/node_modules/next/dist/bin/next start -p 3000 -H 127.0.0.1
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

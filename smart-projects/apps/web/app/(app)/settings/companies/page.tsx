@@ -45,7 +45,7 @@ export default function CompaniesPage() {
       <Alert>{error}</Alert>
       <Card>
         {!rows ? <Empty>{t('loading')}</Empty> : rows.length === 0 ? <Empty>{t('none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('name_ar')}</th><th>{t('name_en')}</th><th>{t('vat_number')}</th><th>{t('currency')}</th><th>{t('branches')}</th><th>{t('created_at')}</th><th /></tr></thead>
               <tbody>

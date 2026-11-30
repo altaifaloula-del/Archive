@@ -62,7 +62,7 @@ export default function IntegrationsPage() {
       {shown && <Alert tone="success"><div>{shown.label}</div><code className="mono" data-testid="secret-once" style={{ wordBreak: 'break-all' }}>{shown.value}</code></Alert>}
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[{ key: 'keys', label: t('in_keys') }, { key: 'webhooks', label: t('in_webhooks') }, { key: 'deliveries', label: t('in_deliveries') }, { key: 'log', label: t('in_log') }]} />
       {tab === 'keys' && <Card actions={can('integrations.create') && <Button className="btn-sm" icon="plus" onClick={() => setNewKey({ name: '', scopes: [], days: '' })}>{t('in_new_key')}</Button>}>
-        {!keys.length ? <Empty>{t('in_none')}</Empty> : <div className="table-wrap"><table className="table">
+        {!keys.length ? <Empty>{t('in_none')}</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
           <thead><tr><th>{t('doc_name')}</th><th>{t('in_scopes')}</th><th>{t('in_last_used')}</th><th className="num">{t('in_calls')}</th><th /></tr></thead>
           <tbody>{keys.map((k) => <tr key={k.id} data-key={k.name}><td>{k.name}<div className="small muted"><bdi dir="ltr" className="mono">{k.prefix}_…</bdi> · {k.created_by_name}</div></td>
             <td className="small"><bdi dir="ltr">{k.scopes.join(', ')}</bdi></td>
@@ -73,7 +73,7 @@ export default function IntegrationsPage() {
       </Card>}
       {tab === 'webhooks' && hooks && <Card actions={can('integrations.create') && <Button className="btn-sm" icon="plus" onClick={() => setNewHook({ name: '', url: 'https://', events: [] })}>{t('in_new_hook')}</Button>}>
         {!hooks.enabled && <Alert tone="info">{t('in_disabled_note')}</Alert>}
-        {!hooks.subscriptions.length ? <Empty>{t('in_none')}</Empty> : <div className="table-wrap"><table className="table">
+        {!hooks.subscriptions.length ? <Empty>{t('in_none')}</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
           <thead><tr><th>{t('doc_name')}</th><th>{t('in_events')}</th><th className="num">{t('ds_sent')}</th><th className="num">{t('ds_pending')}</th><th className="num">{t('ds_dead')}</th><th /></tr></thead>
           <tbody>{hooks.subscriptions.map((h) => <tr key={h.id}><td>{h.name}<div className="small muted"><bdi dir="ltr">{h.url}</bdi></div></td>
             <td className="small">{h.events.map((e) => t(ev(e))).join('، ')}</td><td className="num">{h.sent}</td><td className="num">{h.pending}</td><td className="num">{h.dead}</td>
@@ -82,7 +82,7 @@ export default function IntegrationsPage() {
               <Button className="btn-sm" variant="secondary" onClick={() => test(h.id)}>{t('in_test')}</Button></>}</td></tr>)}</tbody>
         </table></div>}
       </Card>}
-      {tab === 'deliveries' && <Card>{!dels.length ? <Empty>{t('in_none')}</Empty> : <div className="table-wrap"><table className="table">
+      {tab === 'deliveries' && <Card>{!dels.length ? <Empty>{t('in_none')}</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
         <thead><tr><th>{t('in_events')}</th><th>{t('doc_name')}</th><th>{t('status')}</th><th className="num">{t('in_attempts')}</th><th>{t('created_at')}</th><th /></tr></thead>
         <tbody>{dels.map((d) => <tr key={d.id}><td>{t(ev(d.event))}</td><td>{d.subscription}</td>
           <td><Badge tone={d.status === 'sent' ? 'success' : d.status === 'dead' ? 'danger' : 'gold'}>{t(`ds_${d.status}` as TKey)}</Badge>
@@ -90,7 +90,7 @@ export default function IntegrationsPage() {
           <td className="num">{d.attempts}</td><td className="small">{fmtDate(d.created_at, locale)}</td>
           <td>{d.status !== 'sent' && can('integrations.edit') && <Button className="btn-sm" variant="secondary" onClick={() => act(() => api(`/integrations/deliveries/${d.id}/retry`, { method: 'POST', body: {} }))}>{t('in_retry')}</Button>}</td></tr>)}</tbody>
       </table></div>}</Card>}
-      {tab === 'log' && <Card>{!log.length ? <Empty>{t('in_none')}</Empty> : <div className="table-wrap"><table className="table">
+      {tab === 'log' && <Card>{!log.length ? <Empty>{t('in_none')}</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
         <thead><tr><th>{t('created_at')}</th><th>{t('in_keys')}</th><th>{t('in_url')}</th><th className="num">{t('status')}</th><th className="num">ms</th></tr></thead>
         <tbody>{log.map((l) => <tr key={l.id}><td className="small">{fmtDate(l.occurred_at, locale)}</td><td>{l.key_name}</td><td><bdi dir="ltr" className="mono">{l.method} {l.path}</bdi></td>
           <td className="num"><Badge tone={l.status < 300 ? 'success' : l.status < 500 ? 'gold' : 'danger'}>{l.status}</Badge></td><td className="num">{l.duration_ms}</td></tr>)}</tbody>

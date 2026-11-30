@@ -50,7 +50,7 @@ export default function ContactsPage() {
           <span className="muted small num">{total}</span>
         </div>
         {!rows ? <Empty>{t('loading')}</Empty> : rows.length === 0 ? <Empty>{t('none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('name')}</th><th>{t('kind')}</th><th>{t('phone')}</th><th>{t('city')}</th><th>{t('nav_projects')}</th><th>{t('next_follow_up')}</th></tr></thead>
               <tbody>

@@ -131,7 +131,7 @@ export function MeasurementsTab({ projectId }: { projectId: string }) {
 
       {d.totals.byItem.length > 0 && (
         <Card title={t('m_materials')}>
-          <div className="table-wrap"><table className="table materials-table">
+          <div className="table-wrap" tabIndex={0}><table className="table materials-table">
             <thead><tr><th>{t('sku')}</th><th>{t('item')}</th><th>{t('m_openings_count')}</th><th>{t('m_fabric_order')}</th></tr></thead>
             <tbody>{d.totals.byItem.map((x) => (
               <tr key={x.itemId} data-material={x.sku}><td dir="ltr"><code>{x.sku}</code></td><td>{locale === 'ar' ? x.nameAr : x.nameEn ?? x.nameAr}</td>
@@ -172,7 +172,7 @@ export function MeasurementsTab({ projectId }: { projectId: string }) {
                     </div>}
                   </div>
                   {r.openings.length > 0 && (
-                    <div className="table-wrap">
+                    <div className="table-wrap" tabIndex={0}>
                       <table className="table openings-table">
                         <thead><tr>
                           <th>{t('m_opening')}</th><th>{t('m_width')} × {t('m_height')} ({u})</th><th>{t('m_mount')}</th>

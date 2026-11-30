@@ -83,7 +83,7 @@ function ProjectsPage() {
           <label className="row small"><input type="checkbox" checked={late} onChange={(e) => setLate(e.target.checked)} />{t('only_late')}</label>
         </div>
         {!rows ? <Empty>{t('loading')}</Empty> : rows.length === 0 ? <Empty>{t('no_projects')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('code')}</th><th>{t('project_name')}</th><th>{t('client')}</th><th>{t('stage')}</th><th>{t('progress')}</th><th>{t('due_date')}</th><th>{t('manager')}</th></tr></thead>
               <tbody>

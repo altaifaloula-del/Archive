@@ -29,13 +29,15 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: smart-projects/package-lock.json
+      - name: PostgreSQL client 16 (pg_dump/pg_restore for the backup and restore test)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16 || sudo apt-get install -y -qq postgresql-client
       - run: npm ci
       - run: npm audit --omit=dev
       - name: Build API and web
         run: npm run build
       - name: Measurement engine tests (worked examples, property tests)
         run: npm -w packages/measure test
-      - name: Database tests (isolation, RBAC, audit, auth, rollback)
+      - name: Database tests (isolation, RBAC, audit, auth, rollback, migration tracking, backup and restore)
         run: npm run test:db
       - name: API unit and HTTP end-to-end tests
         run: db/scripts/test-db.sh -- npm -w apps/api test
@@ -43,6 +45,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser end-to-end tests (Arabic/English, RTL/LTR, mobile)
         run: db/scripts/test-db.sh -- e2e/run.sh
+      - name: Performance benchmark (2 000 projects; budgets per screen and under 20 concurrent users)
+        run: db/scripts/test-db.sh -- node apps/api/dist/perf/perf.bench.js
       - name: Server logs on failure
         if: failure()
         run: cat /tmp/sp-api.log /tmp/sp-web.log || true

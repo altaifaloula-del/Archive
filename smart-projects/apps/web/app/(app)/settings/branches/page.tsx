@@ -48,7 +48,7 @@ export default function BranchesPage() {
       <Alert>{error}</Alert>
       <Card>
         {!rows ? <Empty>{t('loading')}</Empty> : rows.length === 0 ? <Empty>{t('none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('code')}</th><th>{t('name_ar')}</th><th>{t('name_en')}</th><th>{t('company')}</th><th>{t('created_at')}</th><th /></tr></thead>
               <tbody>

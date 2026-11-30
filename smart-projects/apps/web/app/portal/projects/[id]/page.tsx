@@ -85,7 +85,7 @@ export default function PortalProject() {
       </Card>
 
       {d.measurements && <Card title={t('portal_measurements')}>
-        <div className="table-wrap"><table className="table">
+        <div className="table-wrap" tabIndex={0}><table className="table">
           <tbody>{d.measurements.openings.map((o, i) => (
             <tr key={i}><td><strong>{o.label}</strong>{o.quantity > 1 && ` × ${o.quantity}`}<div className="small muted">{o.location} · {t(`mp_${o.product}` as TKey)}</div></td>
               <td className="num"><bdi dir="ltr">{o.width_mm / 10} × {o.height_mm / 10}</bdi> {locale === 'ar' ? 'سم' : 'cm'}</td>

@@ -50,7 +50,7 @@ export default function RfqPage() {
       </>} />
       <Alert>{error}</Alert>
       <Card title={t('rfq_compare')}>
-        <div className="table-wrap"><table className="table compare">
+        <div className="table-wrap" tabIndex={0}><table className="table compare">
           <thead><tr><th>{t('rfq_item')}</th><th className="num">{t('po_qty')}</th>
             {d.suppliers.map((s) => <th key={s.contact_id} className="num">{s.name}<div className="small muted">{t(`rfq_${s.status}` as TKey)}</div></th>)}</tr></thead>
           <tbody>

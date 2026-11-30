@@ -13,6 +13,7 @@
     "test:perf": "npm -w packages/measure run build && npm -w apps/api run build && db/scripts/test-db.sh -- node apps/api/dist/perf/perf.bench.js"
   },
   "devDependencies": {
+    "axe-core": "^4.10.3",
     "pg": "8.13.1",
     "playwright": "1.63.0"
   },

@@ -37,7 +37,7 @@ export function DocumentsTab({ projectId }: { projectId: string }) {
       <p className="small muted">{t('doc_hint')}</p>
       <Alert>{error}</Alert>
       {!rows ? <Empty>{t('loading')}</Empty> : !latest.length ? <Empty>{t('doc_none')}</Empty> : (
-        <div className="table-wrap"><table className="table">
+        <div className="table-wrap" tabIndex={0}><table className="table">
           <thead><tr><th>{t('doc_name')}</th><th>{t('doc_category')}</th><th>{t('doc_version')}</th><th>{t('status')}</th><th>{t('created_at')}</th><th /></tr></thead>
           <tbody>{latest.map((f) => (
             <tr key={f.id}>

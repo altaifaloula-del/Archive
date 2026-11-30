@@ -1,0 +1,4 @@
+# /etc/cron.d/smart-projects-backup (example): daily encrypted backup at 02:30 Riyadh time, 30 days kept.
+# /etc/smart-projects/backup.env holds MAINT_URL and SP_BACKUP_PASSPHRASE (root-readable only). Copy the files off this server.
+CRON_TZ=Asia/Riyadh
+30 2 * * * smartprojects . /etc/smart-projects/backup.env && /opt/smart-projects/db/scripts/backup.sh /var/backups/smart-projects >> /var/log/smart-projects-backup.log 2>&1 && find /var/backups/smart-projects -type f -mtime +30 -delete

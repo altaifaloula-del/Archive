@@ -54,7 +54,7 @@ export function QuotationsTab({ projectId }: { projectId: string }) {
       <Alert>{error}</Alert>
       {canCreate && hasApprovedMeasurements === false && <Alert tone="info">{t('q_need_measurements')}</Alert>}
       {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>{t('q_none')}</Empty> : (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="table">
             <thead><tr><th>{t('q_number')}</th><th>{t('q_title')}</th><th>{t('q_version')}</th><th>{t('status')}</th><th>{t('q_valid_until')}</th><th className="num">{t('q_total')}</th></tr></thead>
             <tbody>

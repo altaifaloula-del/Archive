@@ -63,7 +63,7 @@ function List() {
           </Select>
         </div>
         {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>{t('po_none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('po_number')}</th><th>{t('po_supplier')}</th><th>{t('project_name')}</th><th>{t('status')}</th>
                 <th>{t('po_expected')}</th><th className="num">{t('po_received_pct')}</th><th className="num">{t('q_total')}</th></tr></thead>

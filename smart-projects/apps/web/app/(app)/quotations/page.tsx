@@ -32,7 +32,7 @@ function QuotationsList() {
           </Select>
         </div>
         {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>{t('q_none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('q_number')}</th><th>{t('project_name')}</th><th>{t('client')}</th><th>{t('q_version')}</th><th>{t('status')}</th><th>{t('q_valid_until')}</th><th className="num">{t('q_total')}</th></tr></thead>
               <tbody>

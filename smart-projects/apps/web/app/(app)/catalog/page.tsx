@@ -83,7 +83,7 @@ export default function CatalogPage() {
             <span className="muted small num">{total}</span>
           </div>
           {!items ? <Empty>{t('loading')}</Empty> : items.length === 0 ? <Empty>{t('no_items')}</Empty> : (
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table className="table items-table">
                 <thead><tr>
                   <th /><th>{t('sku')}</th><th>{t('item')}</th><th>{t('fabric_width')}</th><th>{t('sale_price')}</th>

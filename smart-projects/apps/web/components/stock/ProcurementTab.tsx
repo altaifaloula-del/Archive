@@ -76,7 +76,7 @@ export function ProcurementTab({ projectId, viewCosts }: { projectId: string; vi
         <p className="small muted" style={{ marginTop: 0 }}>{t('pr_needs_hint')}{d.accepted.length > 0 && <> · {d.accepted.map((q) => <bdi key={q.id} dir="ltr">{q.number} v{q.version} </bdi>)}</>}</p>
         {!d.accepted.length && <Alert tone="info">{t('pr_no_accepted')}</Alert>}
         {d.items.length > 0 && (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table needs-table">
               <thead><tr><th>{t('item')}</th><th>{t('po_supplier')}</th><th className="num">{t('pr_needed')}</th><th className="num">{t('pr_ordered')}</th>
                 <th className="num">{t('po_received')}</th><th className="num">{t('pr_issued')}</th><th className="num">{t('pr_on_hand')}</th><th className="num">{t('pr_to_order')}</th></tr></thead>
@@ -98,7 +98,7 @@ export function ProcurementTab({ projectId, viewCosts }: { projectId: string; vi
 
       <Card title={t('pr_orders')}>
         {!d.orders.length ? <Empty>{t('po_none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('po_number')}</th><th>{t('po_supplier')}</th><th>{t('status')}</th><th>{t('po_expected')}</th><th className="num">{t('q_total')}</th></tr></thead>
               <tbody>{d.orders.map((o) => (
@@ -119,7 +119,7 @@ export function ProcurementTab({ projectId, viewCosts }: { projectId: string; vi
             <div className="kpi"><div><div className="kpi-label">{t('pr_materials')} · {t('pr_actual')}</div><div className="kpi-value num" style={{ fontSize: 20 }} data-testid="actual-cost">{money(costs.totals.materials_actual)}</div></div></div>
             <div className="kpi"><div><div className="kpi-label">{t('pr_committed')}</div><div className="kpi-value num" style={{ fontSize: 20 }}>{money(costs.totals.materials_committed)}</div></div></div>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('item')}</th><th className="num">{t('pr_est')}</th><th className="num">{t('pr_actual')}</th><th className="num">{t('pr_variance')}</th></tr></thead>
               <tbody>{costs.items.map((r) => (

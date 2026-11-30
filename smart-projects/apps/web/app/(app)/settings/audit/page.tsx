@@ -34,7 +34,7 @@ export default function AuditPage() {
       <Alert>{error}</Alert>
       <Card>
         {!items ? <Empty>{t('loading')}</Empty> : items.length === 0 ? <Empty>{t('none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('when')}</th><th>{t('actor')}</th><th>{t('action')}</th><th>{t('entity')}</th><th /></tr></thead>
               <tbody>

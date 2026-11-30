@@ -48,7 +48,7 @@ function List() {
         <div className="toolbar"><Select aria-label={t('status')} value={status} onChange={(e) => router.replace(e.target.value ? `/supplier-invoices?status=${e.target.value}` : '/supplier-invoices')}>
           {FILTERS.map((f) => <option key={f} value={f}>{f ? t(`sis_${f}` as TKey) : t('all')}</option>)}</Select></div>
         {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>{t('si_none')}</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('si_ref')}</th><th>{t('po_supplier')}</th><th>{t('si_po')}</th><th>{t('status')}</th><th>{t('si_date')}</th><th className="num">{t('q_total')}</th><th className="num">{t('si_unpaid')}</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id}><td><Link href={`/supplier-invoices/${r.id}`}><bdi dir="ltr">{r.supplier_ref}</bdi></Link>{r.project_name && <div className="small muted">{r.project_name}</div>}</td>

@@ -94,7 +94,7 @@ export default function SamplesPage() {
           <label className="row small"><input type="checkbox" checked={overdue} onChange={(e) => setOverdue(e.target.checked)} />{t('only_overdue')}</label>
         </div>
         {!rows ? <Empty>{t('loading')}</Empty> : rows.length === 0 ? <Empty>{t('none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr>
                 <th><input type="checkbox" aria-label={t('select_all')} checked={selected.size === rows.length} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /></th>

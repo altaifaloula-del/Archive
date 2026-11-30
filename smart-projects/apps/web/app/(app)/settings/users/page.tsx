@@ -106,7 +106,7 @@ export default function UsersPage() {
       <Alert>{error}</Alert>
       <Card>
         {!rows ? <Empty>{t('loading')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('full_name')}</th><th>{t('email')}</th><th>{t('roles')}</th><th>{t('mfa')}</th><th>{t('status')}</th><th /></tr></thead>
               <tbody>

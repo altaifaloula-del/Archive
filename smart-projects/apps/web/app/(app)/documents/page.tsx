@@ -46,7 +46,7 @@ export default function DocumentsPage() {
           <Select aria-label={t('rp_project')} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
             <option value="">{t('rp_project')}: {t('all')}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}</Select>
         </div>
-        {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>{t('doc_none')}</Empty> : <div className="table-wrap"><table className="table">
+        {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>{t('doc_none')}</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
           <thead><tr><th>{t('doc_name')}</th><th>{t('rp_project')}</th><th>{t('doc_category')}</th><th>{t('doc_version')}</th><th>{t('status')}</th><th>{t('created_at')}</th><th /></tr></thead>
           <tbody>{rows.map((d) => <tr key={d.id} data-doc={d.title}>
             <td><a href={`/api/files/${d.id}`} target="_blank" rel="noreferrer">{d.title}</a><div className="small muted"><bdi dir="ltr">{d.filename}</bdi> · {Math.ceil(d.size_bytes / 1024)} KB</div></td>

@@ -34,7 +34,7 @@ function List() {
         <div className="toolbar"><Select aria-label={t('status')} value={status} onChange={(e) => router.replace(e.target.value ? `/maintenance?status=${e.target.value}` : '/maintenance')}>
           {['', 'open', 'scheduled', 'resolved', 'closed', 'cancelled'].map((s) => <option key={s} value={s}>{s ? t(`mrs_${s}` as TKey) : t('all')}</option>)}</Select></div>
         {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>—</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('po_number')}</th><th>{t('mr_title')}</th><th>{t('project_name')}</th><th>{t('status')}</th><th>{t('mt_visit')}</th><th /></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id}><td><Link href={`/maintenance/${r.id}`}><bdi dir="ltr">{r.number}</bdi></Link>{r.source === 'portal' && <div className="small muted">{t('mt_source_portal')}</div>}</td>

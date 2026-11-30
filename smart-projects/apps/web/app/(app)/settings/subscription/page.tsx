@@ -19,7 +19,7 @@ export default function SubscriptionPage() {
   const L = (p: Plan) => (locale === 'ar' ? p.name_ar : p.name_en);
   const meter = (label: TKey, n: number, max: number | null) => (
     <div style={{ marginBottom: 12 }}><div className="spread small"><span>{t(label)}</span><span><bdi dir="ltr">{n.toLocaleString('en-US')} / {max == null ? t('sb_unlimited') : max.toLocaleString('en-US')}</bdi></span></div>
-      {max != null && <ProgressBar value={Math.min(100, Math.round((n / max) * 100))} />}</div>);
+      {max != null && <ProgressBar label={t(label)} value={Math.min(100, Math.round((n / max) * 100))} />}</div>);
   return (
     <>
       <PageHeader title={t('sb_title')} hint={t('sb_hint')} />
@@ -32,7 +32,7 @@ export default function SubscriptionPage() {
           <div className="small"><strong>{t('sb_features')}:</strong> {FEATURES.map((f) => <Badge key={f} tone={u.features.includes(f) ? 'success' : 'neutral'}>{u.features.includes(f) ? '✓' : '✗'} {t(`ft_${f}` as TKey)}</Badge>)}</div>
         </Card>
         <Card title={t('sb_plans')}>
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th /><th className="num">{t('sb_users')}</th><th className="num">{t('sb_projects')}</th><th className="num">{t('sb_storage')}</th><th className="num">{t('sb_monthly')}</th></tr></thead>
             <tbody>{d.plans.map((p) => <tr key={p.key} style={p.key === u.plan ? { background: 'var(--gold-100)' } : undefined}><td><strong>{L(p)}</strong>
               <div className="small muted">{p.features.map((f) => t(`ft_${f}` as TKey)).join('، ')}</div></td>

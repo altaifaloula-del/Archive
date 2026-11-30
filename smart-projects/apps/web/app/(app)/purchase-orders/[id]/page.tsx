@@ -133,7 +133,7 @@ export default function PurchaseOrderPage() {
         <div>
           <Card title={t('po_lines')} actions={editable && <Button className="btn-sm" icon="plus" onClick={() => { setAddErr(''); setAdding({ itemId: '', quantity: '1', unitCost: '' }); }}>{t('po_add_line')}</Button>}>
             {!d.lines.length ? <Empty>{t('po_none')}</Empty> : (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table className="table quote-lines">
                   <thead><tr><th>{t('item')}</th><th className="num">{t('po_qty')}</th><th className="num">{t('po_unit_cost')}</th><th className="num">{t('vat_rate')}</th>
                     <th className="num">{t('q_net')}</th><th className="num">{t('po_received')}</th><th /></tr></thead>

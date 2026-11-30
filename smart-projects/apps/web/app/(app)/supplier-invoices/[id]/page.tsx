@@ -82,7 +82,7 @@ export default function SupplierInvoicePage() {
       <Card title={t('sp_payments')}>
         <p className="small muted" style={{ marginTop: 0 }}>{t('sp_four_eyes')}</p>
         {!d.payments.length ? <Empty>—</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('stock_doc')}</th><th>{t('status')}</th><th>{t('sp_requested_by')}</th><th>{t('rc_method')}</th><th className="num">{t('rc_amount')}</th><th /></tr></thead>
             <tbody>{d.payments.map((p) => (
               <tr key={p.id} data-payment={p.number}><td><bdi dir="ltr">{p.number}</bdi><div className="small muted">{fmtDate(p.requested_at, locale)}</div></td>

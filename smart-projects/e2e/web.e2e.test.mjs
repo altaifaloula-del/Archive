@@ -141,10 +141,10 @@ test('switching to English flips to left-to-right and is remembered', async () =
   await admin.goto(`${BASE}/`);
   await admin.locator('.topbar').getByRole('button', { name: 'English' }).click();
   await admin.waitForFunction(() => document.documentElement.dir === 'ltr');
-  await admin.getByText('Welcome,').waitFor();
+  await admin.getByRole('heading', { name: /^Welcome,/ }).waitFor();
   assert.ok((await admin.locator('.sidebar').boundingBox()).x < 10, 'sidebar on the left');
   await admin.reload();
-  await admin.getByText('Welcome,').waitFor();
+  await admin.getByRole('heading', { name: /^Welcome,/ }).waitFor();
   assert.equal(await admin.getAttribute('html', 'lang'), 'en');
   await admin.goto(`${BASE}/settings/users`);
   await admin.locator('table tr', { hasText: 'tech@curtains.example.test' }).waitFor();
@@ -199,13 +199,13 @@ test('two-step verification can be turned on from the UI and is then required', 
   await admin.locator('.alert').waitFor();
   await otp.fill(totp(base32Decode(mfaSecret)));
   await admin.locator('form button[type=submit]').click();
-  await admin.getByText('Welcome,').waitFor();
+  await admin.getByRole('heading', { name: /^Welcome,/ }).waitFor();
 });
 
 test('sidebar collapse is remembered across reloads', async () => {
   await admin.locator('.collapse-btn').click();
   await admin.reload();
-  await admin.getByText('Welcome,').waitFor();
+  await admin.getByRole('heading', { name: /^Welcome,/ }).waitFor();
   await admin.waitForFunction(() => document.querySelector('.sidebar').getBoundingClientRect().width < 100, null, { timeout: 2000 });
   await admin.locator('.collapse-btn').click();
 });
@@ -214,7 +214,7 @@ test('the profile language follows the user to a new device', async () => {
   const p = await newPage();
   await login(p, ADMIN, PW); // admin chose English earlier; this browser has no language cookie
   await p.waitForFunction(() => document.documentElement.dir === 'ltr');
-  await p.getByText('Welcome,').waitFor();
+  await p.getByRole('heading', { name: /^Welcome,/ }).waitFor();
   await p.context().close();
 });
 

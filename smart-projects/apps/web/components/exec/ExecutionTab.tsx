@@ -65,7 +65,7 @@ export function ExecutionTab({ projectId, siteAddress }: { projectId: string; si
         {d.approval && <p className="small muted" style={{ marginTop: 0 }}>{fill(t('wo_measure_ref'), { v: d.approval.version })} · {t('wo_openings')}: {d.openings.length}
           {free.length > 0 && <> · <Badge tone="gold">{t('wo_not_ordered')}: {free.length}</Badge></>}</p>}
         {!d.workOrders.length ? <Empty>{t('wo_none')}</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('po_number')}</th><th>{t('status')}</th><th>{t('wo_team')}</th><th>{t('wo_due')}</th><th>{t('wo_progress')}</th></tr></thead>
             <tbody>{d.workOrders.map((w) => (
               <tr key={w.id}><td><Link href={`/work-orders/${w.id}`}><bdi dir="ltr">{w.number}</bdi></Link></td>
@@ -79,7 +79,7 @@ export function ExecutionTab({ projectId, siteAddress }: { projectId: string; si
       <Card title={t('ins_jobs')} actions={d.rights.create && teams.some((x) => x.kind === 'installation') &&
         <Button className="btn-sm" icon="calendar" onClick={() => { setFormErr(''); setJob({ teamId: teams.find((x) => x.kind === 'installation')!.id, day: todayIso(), from: '09:00', to: '13:00', address: siteAddress ?? '', workOrderId: d.workOrders.find((w) => w.status !== 'cancelled')?.id ?? '' }); }}>{t('ins_book')}</Button>}>
         {!d.jobs.length ? <Empty>{t('ins_none')}</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('po_number')}</th><th>{t('ins_date')}</th><th>{t('ins_team')}</th><th>{t('status')}</th><th className="num">{t('ins_checks')}</th></tr></thead>
             <tbody>{d.jobs.map((j) => (
               <tr key={j.id}><td><Link href={`/installation-jobs/${j.id}`}><bdi dir="ltr">{j.number}</bdi></Link></td>

@@ -22,9 +22,28 @@
 | 11 — المجلس الاستشاري الذكي | ✅ [التقرير](docs/15-phase-11-report.md) — 15 مستشاراً و43 قاعدة على البيانات الفعلية، أدلة رقمية لكل توصية، اقتراحات لا تُنفَّذ إلا بموافقة بشرية وبصلاحيات المعتمِد، ذاكرة لكل مشروع، تدقيق كامل |
 | 12 — محرك التقارير والمستندات | ✅ [التقرير](docs/16-phase-12-report.md) — 13 تقريراً بنفس البيانات على الشاشة وCSV وExcel المنسق والطباعة A4/A5 برمز QR للتحقق، سجل تصدير، شعار المنشأة، مركز المستندات وأرشيف العقود والإصدارات وسجل التعديلات |
 | 13 — الأمان والتكامل وSaaS | ✅ [التقرير وتقرير الأمان](docs/17-phase-13-report.md) — مفاتيح API مقيدة ومسجلة، Webhooks موقّعة مع إعادة المحاولة وحماية SSRF (متوقفة افتراضياً)، الجلسات وسجل الدخول، الخطط وحدودها في قاعدة البيانات، نسخ احتياطي مشفر واستعادة مُختبرة، تتبع الترحيلات |
-| 14 — الجودة الشاملة وجاهزية الإنتاج | التالية |
+| 14 — الجودة الشاملة وجاهزية الإنتاج | ✅ [تقرير الجاهزية](docs/25-production-readiness.md) — اختبار دورة المشروع الكاملة، اختبار أداء بحجم سنة عمل (وإصلاح بطء القوائم)، فحص الوصول WCAG على 16 شاشة بلغتين، الأدلة والتوثيق النهائي |
 
 <p align="center"><img src="docs/screenshots/dashboard-ar.png" alt="لوحة التحكم بالعربية" width="720"></p>
+
+## المخرجات النهائية (حسب الأمر التنفيذي)
+| # | المخرج | الملف |
+|---|---|---|
+| 1 | تقرير التدقيق الأولي | [docs/00-audit-report.md](docs/00-audit-report.md) |
+| 2 | مخطط البنية | [docs/01-architecture.md](docs/01-architecture.md) |
+| 3 | مخطط قاعدة البيانات ERD | [docs/02-erd.md](docs/02-erd.md) |
+| 4 | خريطة الوحدات والاعتماديات | [docs/18-module-map.md](docs/18-module-map.md) |
+| 5 | مصفوفة الصلاحيات | [docs/03-rbac-matrix.md](docs/03-rbac-matrix.md) |
+| 6 | خطة التنفيذ وحالتها | الجدول أعلاه + تقارير المراحل `docs/04…17` |
+| 7 | الوحدات المطورة فعلياً | تقارير المراحل + [docs/18-module-map.md](docs/18-module-map.md) |
+| 8 | قائمة الاختبارات ونتائجها | [docs/23-test-report.md](docs/23-test-report.md) |
+| 9 | الأخطاء والقيود المتبقية | [docs/24-known-issues.md](docs/24-known-issues.md) |
+| 10 | تقرير الأمان | [docs/17-phase-13-report.md](docs/17-phase-13-report.md) (القسم 5) |
+| 11 | توثيق API | [docs/19-api-guide.md](docs/19-api-guide.md) + [docs/openapi.json](docs/openapi.json) |
+| 12 | دليل المستخدم | [docs/20-user-guide.md](docs/20-user-guide.md) |
+| 13 | دليل الإدارة | [docs/21-admin-guide.md](docs/21-admin-guide.md) |
+| 14 | دليل النشر والتشغيل | [docs/22-deployment-guide.md](docs/22-deployment-guide.md) + [docs/05-operations-guide.md](docs/05-operations-guide.md) + `deploy/` |
+| 15 | تقرير جاهزية الإنتاج | [docs/25-production-readiness.md](docs/25-production-readiness.md) |
 
 ## الهيكل
 
@@ -45,7 +64,9 @@ docs/             التقارير والمعمارية والتوثيق ولق�
 
 ```bash
 npm ci
-npm test
+npm test              # المحرك + قاعدة البيانات (مع التراجع والنسخ والاستعادة) + API + المتصفح
+npm run test:perf     # اختبار الأداء بحجم سنة عمل
+node scripts/test-inventory.mjs <سجل npm test>   # يولّد docs/23-test-report.md
 ```
 
 للتشغيل والنشر انظر [دليل التشغيل](docs/05-operations-guide.md).

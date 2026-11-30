@@ -81,7 +81,7 @@ export default function RolesPage() {
                 <Button className="btn-sm" disabled={!dirty} onClick={save}>{t('save')}</Button>
               </div>)}>
               <Alert tone="success">{msg}</Alert>
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table className="table matrix">
                   <thead><tr><th>{t('module')}</th>{ACTIONS.map((a) => <th key={a}>{t(`act_${a}` as TKey)}</th>)}</tr></thead>
                   <tbody>

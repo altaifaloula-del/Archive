@@ -65,7 +65,7 @@ function Reports() {
           </form>
           {!d ? (!error && <Empty>{t('loading')}</Empty>) : !d.rows.length ? <Empty>{t('rp_no_rows')}</Empty> : <>
             <p className="small muted">{fill(t('rp_rows'), { n: d.rows.length })}</p>
-            <div className="table-wrap"><table className="table" data-testid="report-table">
+            <div className="table-wrap" tabIndex={0}><table className="table" data-testid="report-table">
               <thead><tr>{d.cols.map((c) => <th key={c.key} className={isNum(c) ? 'num' : ''}>{L(c)}</th>)}</tr></thead>
               <tbody>{d.rows.map((r, i) => <tr key={i}>{d.cols.map((c) => <td key={c.key} className={isNum(c) ? 'num' : ''}>{cell(c, r[c.key])}</td>)}</tr>)}</tbody>
               {Object.keys(d.totals).length > 0 && <tfoot><tr>{d.cols.map((c, i) => <th key={c.key} className={isNum(c) ? 'num' : ''}>{i === 0 ? t('rp_total') : cell(c, d.totals[c.key])}</th>)}</tr></tfoot>}
@@ -73,7 +73,7 @@ function Reports() {
         </Card>}
         {!current && !!list && <Empty>{t('rp_pick')}</Empty>}
       </>}
-      {tab === 'log' && <Card>{!log.length ? <Empty>—</Empty> : <div className="table-wrap"><table className="table">
+      {tab === 'log' && <Card>{!log.length ? <Empty>—</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
         <thead><tr><th>{t('rp_export_no')}</th><th>{t('rp_title')}</th><th>{t('rp_format')}</th><th className="num">{fill(t('rp_rows'), { n: '' })}</th><th>{t('created_at')}</th><th>{t('ai_by')}</th></tr></thead>
         <tbody>{log.map((e) => <tr key={e.id}><td><Link href={`/reports/verify/${e.id}`}><bdi dir="ltr">{e.number}</bdi></Link></td>
           <td>{L(list?.reports.find((r) => r.key === e.report_key) ?? { ar: e.report_key, en: e.report_key })}</td><td>{t(`fmt_${e.format}` as TKey)}</td>

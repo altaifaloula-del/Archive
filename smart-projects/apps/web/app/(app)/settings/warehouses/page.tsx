@@ -38,7 +38,7 @@ export default function WarehousesPage() {
       <Alert>{error}</Alert>
       <Card>
         {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>{t('warehouses_hint')}</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('wh_code')}</th><th>{t('wh_name')}</th><th>{t('branch')}</th><th className="num">{t('wh_items')}</th><th>{t('status')}</th><th /></tr></thead>
             <tbody>{rows.map((w) => (
               <tr key={w.id}><td><bdi dir="ltr">{w.code}</bdi></td><td>{w.name}{w.address && <div className="small muted">{w.address}</div>}</td>

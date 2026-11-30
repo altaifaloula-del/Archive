@@ -81,7 +81,7 @@ export default function CouncilPage() {
                   onBlur={(e) => { const n = Number(e.target.value); if (n !== v) void saveAgent(a.key, { config: { [k]: n } }); }} /> : <b>{v}</b>}</label>)}</div>}
           </Card>))}</div>
       </>}
-      {tab === 'runs' && <Card>{!runs.length ? <Empty>{t('ai_never')}</Empty> : <div className="table-wrap"><table className="table">
+      {tab === 'runs' && <Card>{!runs.length ? <Empty>{t('ai_never')}</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
         <thead><tr><th>{t('created_at')}</th><th>{t('ai_by')}</th><th>{t('project_name')}</th><th className="num">{t('ai_findings')}</th><th>{t('ai_agents')}</th></tr></thead>
         <tbody>{runs.map((r) => <tr key={r.id}><td className="small">{fmtDate(r.finished_at, locale)}</td><td>{r.requested_by_name}</td><td>{r.project_code ? <bdi dir="ltr">{r.project_code}</bdi> : '—'}</td>
           <td className="num">{r.findings}</td><td className="small">{r.agents.length - 1}</td></tr>)}</tbody></table></div>}</Card>}

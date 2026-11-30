@@ -33,7 +33,7 @@ export function ServiceTab({ projectId }: { projectId: string }) {
           {d.warranty.terms && <span className="small muted" style={{ display: 'block', whiteSpace: 'pre-wrap' }}>{d.warranty.terms}</span>}</p>}
       </Card>
       <Card title={t('portal_maintenance')} actions={d.rights.create && <Button className="btn-sm" icon="plus" onClick={() => { setFormErr(''); setForm({ title: '', description: '', category: 'other', priority: 'normal' }); }}>{t('mt_new')}</Button>}>
-        {!d.requests.length ? <Empty>—</Empty> : <div className="table-wrap"><table className="table">
+        {!d.requests.length ? <Empty>—</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
           <thead><tr><th>{t('po_number')}</th><th>{t('mr_title')}</th><th>{t('status')}</th><th>{t('created_at')}</th></tr></thead>
           <tbody>{d.requests.map((r) => <tr key={r.id}><td><Link href={`/maintenance/${r.id}`}><bdi dir="ltr">{r.number}</bdi></Link></td>
             <td>{r.title}{r.priority === 'urgent' && <> <Badge tone="danger">{t('mrp_urgent')}</Badge></>}<div className="small muted">{r.under_warranty ? t('mr_under_warranty') : t('mr_paid')}</div></td>

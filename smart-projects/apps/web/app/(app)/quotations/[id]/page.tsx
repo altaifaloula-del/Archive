@@ -171,7 +171,7 @@ export default function QuotationPage() {
         <div>
           <Card title={t('q_lines')} actions={editable && <Button className="btn-sm" icon="plus" onClick={() => { setAddErr(''); setAdding({ ...blankLine }); }}>{t('q_add_line')}</Button>}>
             {!d.lines.length ? <Empty>{t('q_none')}</Empty> : (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table className="table quote-lines">
                   <thead><tr>
                     <th>{t('q_line_desc')}</th><th className="num">{t('q_qty')}</th><th>{t('unit')}</th><th className="num">{t('q_unit_price')}</th>

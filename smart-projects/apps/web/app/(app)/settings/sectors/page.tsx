@@ -79,7 +79,7 @@ export default function SectorsPage() {
             </Card>
           ))}
           <Card title={t('project_types')}>
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0}>
               <table className="table">
                 <thead><tr><th>{t('name_ar')}</th><th>{t('name_en')}</th><th>{t('stages')}</th><th>{t('projects_count')}</th></tr></thead>
                 <tbody>{types.map((p) => (

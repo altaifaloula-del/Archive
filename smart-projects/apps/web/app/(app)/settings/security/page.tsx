@@ -26,13 +26,13 @@ export default function SecurityPage() {
       <PageHeader title={t('se_title')} hint={t('se_hint')} />
       <Alert>{error}</Alert>
       <Tabs value={tab} onChange={setTab} tabs={[{ key: 'sessions', label: t('se_sessions') }, { key: 'history', label: t('se_history') }]} />
-      {tab === 'sessions' && <Card>{!s ? <Empty>{t('loading')}</Empty> : <div className="table-wrap"><table className="table">
+      {tab === 'sessions' && <Card>{!s ? <Empty>{t('loading')}</Empty> : <div className="table-wrap" tabIndex={0}><table className="table">
         <thead><tr><th>{t('full_name')}</th><th>{t('se_device')}</th><th>{t('se_ip')}</th><th>{t('se_last_seen')}</th><th /></tr></thead>
         <tbody>{s.map((x) => <tr key={x.id}><td>{x.full_name}<div className="small muted"><bdi dir="ltr">{x.email}</bdi>{x.kind !== 'staff' && ` · ${x.kind}`}</div></td>
           <td className="small">{device(x.user_agent)}</td><td><bdi dir="ltr" className="small">{x.ip ?? '—'}</bdi></td><td className="small">{fmtDate(x.last_seen_at, locale)}</td>
           <td>{can('users.edit') && x.user_id !== me.user.id && <Button className="btn-sm" variant="danger" onClick={() => signOut(x.user_id)}>{t('se_signout_user')}</Button>}</td></tr>)}</tbody>
       </table></div>}</Card>}
-      {tab === 'history' && <Card>{!h ? <Empty>{t('loading')}</Empty> : <div className="table-wrap"><table className="table" data-testid="login-history">
+      {tab === 'history' && <Card>{!h ? <Empty>{t('loading')}</Empty> : <div className="table-wrap" tabIndex={0}><table className="table" data-testid="login-history">
         <thead><tr><th>{t('se_last_seen')}</th><th>{t('email')}</th><th>{t('se_outcome')}</th><th>{t('se_ip')}</th></tr></thead>
         <tbody>{h.map((x, i) => <tr key={i}><td className="small">{fmtDate(x.occurred_at, locale)}</td><td><bdi dir="ltr">{x.email}</bdi><div className="small muted">{x.full_name}</div></td>
           <td><Badge tone={x.outcome === 'success' ? 'success' : 'danger'}>{t(`lo_${x.outcome}` as TKey)}</Badge></td><td><bdi dir="ltr" className="small">{x.ip ?? '—'}</bdi></td></tr>)}</tbody>

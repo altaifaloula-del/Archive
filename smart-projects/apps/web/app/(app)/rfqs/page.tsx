@@ -50,7 +50,7 @@ export default function RfqsPage() {
       <Alert>{error}</Alert>
       <Card>
         {!rows ? <Empty>{t('loading')}</Empty> : !rows.length ? <Empty>—</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('po_number')}</th><th>{t('doc_name')}</th><th>{t('project_name')}</th><th>{t('status')}</th><th>{t('rfq_due')}</th><th className="num">{t('rfq_responded')}</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id}><td><Link href={`/rfqs/${r.id}`}><bdi dir="ltr">{r.number}</bdi></Link></td><td>{r.title}</td><td>{r.project_name ?? '—'}</td>

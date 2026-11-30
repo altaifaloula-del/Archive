@@ -59,7 +59,7 @@ export function FinanceTab({ projectId }: { projectId: string }) {
         {d.quotations.map((q) => <p key={q.version_id} className="small muted" style={{ marginTop: 0 }}>{q.number} v{q.version} · {t('fin_contract')}: {money(q.taxable)} ·
           {' '}{t('inv_invoiced_pct')}: <strong className="num">{Number(q.invoiced_pct)}%</strong></p>)}
         {!d.invoices.length ? <Empty>{t('inv_none')}</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('inv_number')}</th><th>{t('inv_subject')}</th><th>{t('status')}</th><th>{t('inv_due')}</th><th className="num">{t('q_total')}</th><th className="num">{t('inv_balance')}</th></tr></thead>
             <tbody>{d.invoices.map((i) => (
               <tr key={i.id}>
@@ -77,7 +77,7 @@ export function FinanceTab({ projectId }: { projectId: string }) {
 
       <Card title={t('rc_list')}>
         {!d.receipts.length ? <Empty>{t('rc_none')}</Empty> : (
-          <div className="table-wrap"><table className="table">
+          <div className="table-wrap" tabIndex={0}><table className="table">
             <thead><tr><th>{t('stock_doc')}</th><th>{t('rc_date')}</th><th>{t('rc_method')}</th><th>{t('rc_invoice')}</th><th className="num">{t('rc_amount')}</th></tr></thead>
             <tbody>{d.receipts.map((r) => (
               <tr key={r.id} className={r.status === 'voided' ? 'voided' : ''}>

@@ -1,0 +1,17 @@
+# /etc/systemd/system/smart-projects-api.service (example)
+[Unit]
+Description=SMART PROJECTS API
+After=network.target postgresql.service
+[Service]
+User=smartprojects
+WorkingDirectory=/opt/smart-projects
+EnvironmentFile=/etc/smart-projects/api.env       # DATABASE_URL, SP_SECRET_KEY, NODE_ENV=production, SP_TRUST_PROXY=loopback, ...
+ExecStart=/usr/bin/node apps/api/dist/main.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

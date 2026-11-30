@@ -26,7 +26,7 @@ export default function ReceivablesPage() {
         </div>
         <Card title={`${t('ar_total')}: ${money(d.total)}`}>
           {!d.items.length ? <Empty>{t('ar_none')}</Empty> : (
-            <div className="table-wrap"><table className="table">
+            <div className="table-wrap" tabIndex={0}><table className="table">
               <thead><tr><th>{t('inv_number')}</th><th>{t('client')}</th><th>{t('project_name')}</th><th>{t('inv_due')}</th><th className="num">{t('ar_days')}</th>
                 <th className="num">{t('q_total')}</th><th className="num">{t('inv_balance')}</th></tr></thead>
               <tbody>{d.items.map((i) => (

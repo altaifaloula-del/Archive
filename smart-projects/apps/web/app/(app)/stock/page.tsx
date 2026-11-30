@@ -70,7 +70,7 @@ function StockPage() {
           {data?.totalValue && <span className="muted small" style={{ marginInlineStart: 'auto' }}>{t('stock_total_value')}: <strong className="num" data-testid="stock-value">{money(data.totalValue)}</strong></span>}
         </div>
         {tab === 'levels' && (!data ? <Empty>{t('loading')}</Empty> : !data.items.length ? <Empty>{t('stock_none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('item')}</th><th>{t('warehouse')}</th><th className="num">{t('stock_qty')}</th><th className="num">{t('stock_on_order')}</th>
                 <th className="num">{t('stock_min')}</th>{data.costVisible && <><th className="num">{t('stock_avg_cost')}</th><th className="num">{t('stock_value')}</th></>}</tr></thead>
@@ -89,7 +89,7 @@ function StockPage() {
           </div>
         ))}
         {tab === 'ledger' && (!moves ? <Empty>{t('loading')}</Empty> : !moves.length ? <Empty>{t('stock_none')}</Empty> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table">
               <thead><tr><th>{t('created_at')}</th><th>{t('stock_doc')}</th><th>{t('item')}</th><th>{t('warehouse')}</th><th className="num">{t('po_qty')}</th>
                 {data?.costVisible && <th className="num">{t('po_unit_cost')}</th>}<th>{t('project_name')}</th></tr></thead>

@@ -41,7 +41,7 @@ export default function PortalRfq() {
       {d.rfq.notes && <Alert tone="info">{d.rfq.notes}</Alert>}
       <Alert>{error}</Alert>{msg && <Alert tone="success">{msg}</Alert>}
       <Card>
-        <div className="table-wrap"><table className="table">
+        <div className="table-wrap" tabIndex={0}><table className="table">
           <thead><tr><th>{t('item')}</th><th className="num">{t('po_qty')}</th><th className="num">{t('po_unit_cost')}</th><th className="num">{t('portal_lead_time')}</th></tr></thead>
           <tbody>{d.lines.map((l) => (
             <tr key={l.id} data-line={l.description}><td>{l.description}</td><td className="num">{Number(l.quantity)} {t(`u_${l.unit}` as TKey)}</td>
