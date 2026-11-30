@@ -16,11 +16,12 @@ export async function requireProject(c: PoolClient, projectId: string, ...perms:
 
 /** Rights of the current user on one project, sent to the UI so it only offers allowed actions. */
 export async function projectRights(c: PoolClient, projectId: string) {
-  const keys = ['projects.edit', 'projects.approve', 'tasks.create', 'tasks.edit', 'tasks.delete', 'contacts.view'];
+  const keys = ['projects.edit', 'projects.approve', 'tasks.create', 'tasks.edit', 'tasks.delete', 'measurements.view'];
   const rows = (await c.query('SELECT k, sp.can_project(k, $1) ok FROM unnest($2::text[]) k', [projectId, keys])).rows;
   const can = Object.fromEntries(rows.map((r) => [r.k, r.ok]));
   return {
     editProject: can['projects.edit'], approve: can['projects.approve'],
     createTask: can['tasks.create'], editTask: can['tasks.edit'], deleteTask: can['tasks.delete'],
+    viewMeasurements: can['measurements.view'],
   };
 }

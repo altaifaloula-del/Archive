@@ -2537,12 +2537,1365 @@
           "tasks"
         ]
       }
+    },
+    "/measurements/calculate": {
+      "post": {
+        "operationId": "MeasurementsController_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "kind": {
+                    "default": "window",
+                    "type": "string",
+                    "enum": [
+                      "window",
+                      "door",
+                      "wall",
+                      "other"
+                    ]
+                  },
+                  "product": {
+                    "type": "string",
+                    "enum": [
+                      "curtain",
+                      "roller_blind"
+                    ]
+                  },
+                  "widthMm": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 30000
+                  },
+                  "heightMm": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 15000
+                  },
+                  "mount": {
+                    "type": "string",
+                    "enum": [
+                      "ceiling",
+                      "wall",
+                      "recess"
+                    ]
+                  },
+                  "lengthType": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "floor",
+                          "sill",
+                          "below_sill"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "trackHeightMm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 20000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sillHeightMm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "quantity": {
+                    "default": 1,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 500
+                  },
+                  "params": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "fullness": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 3.5
+                      },
+                      "panels": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 2
+                          }
+                        ]
+                      },
+                      "fabricWidthMm": {
+                        "type": "integer",
+                        "minimum": 900,
+                        "maximum": 6000
+                      },
+                      "patternRepeatMm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3000
+                      },
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "drop",
+                          "railroad"
+                        ]
+                      },
+                      "lining": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "standard",
+                          "blackout",
+                          "thermal"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "source": {
+                    "default": "manual",
+                    "type": "string",
+                    "enum": [
+                      "manual",
+                      "laser",
+                      "camera",
+                      "ar",
+                      "lidar"
+                    ]
+                  },
+                  "notes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "product",
+                  "widthMm",
+                  "heightMm",
+                  "mount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Stateless calculation (e.g. for a mobile app preview). Nothing is stored.",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/projects/{id}/measurements": {
+      "get": {
+        "operationId": "MeasurementsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sites → floors → rooms → openings with calculated quantities, totals, status and approval history.",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/projects/{id}/sites": {
+      "post": {
+        "operationId": "MeasurementsController_createSite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "address": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "notes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/sites/{id}/floors": {
+      "post": {
+        "operationId": "MeasurementsController_createFloor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "level": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": -10,
+                    "maximum": 200
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/floors/{id}/rooms": {
+      "post": {
+        "operationId": "MeasurementsController_createRoom",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "roomType": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 50
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "notes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ceilingHeightMm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1500,
+                        "maximum": 20000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "outline": {
+                    "anyOf": [
+                      {
+                        "minItems": 2,
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            },
+                            "bulge": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/sites/{id}": {
+      "patch": {
+        "operationId": "MeasurementsController_updateSite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "address": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "notes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      },
+      "delete": {
+        "operationId": "MeasurementsController_deleteSite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a site with everything under it. Only while in draft (same for floors, rooms, openings).",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/floors/{id}": {
+      "patch": {
+        "operationId": "MeasurementsController_updateFloor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "level": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": -10,
+                    "maximum": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      },
+      "delete": {
+        "operationId": "MeasurementsController_deleteFloor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/rooms/{id}": {
+      "patch": {
+        "operationId": "MeasurementsController_updateRoom",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "roomType": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 50
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "notes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ceilingHeightMm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1500,
+                        "maximum": 20000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "outline": {
+                    "anyOf": [
+                      {
+                        "minItems": 2,
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            },
+                            "bulge": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      },
+      "delete": {
+        "operationId": "MeasurementsController_deleteRoom",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/openings/{id}": {
+      "delete": {
+        "operationId": "MeasurementsController_deleteOpening",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      },
+      "patch": {
+        "operationId": "MeasurementsController_updateOpening",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "kind": {
+                    "default": "window",
+                    "type": "string",
+                    "enum": [
+                      "window",
+                      "door",
+                      "wall",
+                      "other"
+                    ]
+                  },
+                  "product": {
+                    "type": "string",
+                    "enum": [
+                      "curtain",
+                      "roller_blind"
+                    ]
+                  },
+                  "widthMm": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 30000
+                  },
+                  "heightMm": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 15000
+                  },
+                  "mount": {
+                    "type": "string",
+                    "enum": [
+                      "ceiling",
+                      "wall",
+                      "recess"
+                    ]
+                  },
+                  "lengthType": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "floor",
+                          "sill",
+                          "below_sill"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "trackHeightMm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 20000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sillHeightMm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "quantity": {
+                    "default": 1,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 500
+                  },
+                  "params": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "fullness": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 3.5
+                      },
+                      "panels": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 2
+                          }
+                        ]
+                      },
+                      "fabricWidthMm": {
+                        "type": "integer",
+                        "minimum": 900,
+                        "maximum": 6000
+                      },
+                      "patternRepeatMm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3000
+                      },
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "drop",
+                          "railroad"
+                        ]
+                      },
+                      "lining": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "standard",
+                          "blackout",
+                          "thermal"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "source": {
+                    "default": "manual",
+                    "type": "string",
+                    "enum": [
+                      "manual",
+                      "laser",
+                      "camera",
+                      "ar",
+                      "lidar"
+                    ]
+                  },
+                  "notes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/rooms/{id}/openings": {
+      "post": {
+        "operationId": "MeasurementsController_createOpening",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "kind": {
+                    "default": "window",
+                    "type": "string",
+                    "enum": [
+                      "window",
+                      "door",
+                      "wall",
+                      "other"
+                    ]
+                  },
+                  "product": {
+                    "type": "string",
+                    "enum": [
+                      "curtain",
+                      "roller_blind"
+                    ]
+                  },
+                  "widthMm": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 30000
+                  },
+                  "heightMm": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 15000
+                  },
+                  "mount": {
+                    "type": "string",
+                    "enum": [
+                      "ceiling",
+                      "wall",
+                      "recess"
+                    ]
+                  },
+                  "lengthType": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "floor",
+                          "sill",
+                          "below_sill"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "trackHeightMm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 20000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sillHeightMm": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "quantity": {
+                    "default": 1,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 500
+                  },
+                  "params": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "fullness": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 3.5
+                      },
+                      "panels": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 2
+                          }
+                        ]
+                      },
+                      "fabricWidthMm": {
+                        "type": "integer",
+                        "minimum": 900,
+                        "maximum": 6000
+                      },
+                      "patternRepeatMm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3000
+                      },
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "drop",
+                          "railroad"
+                        ]
+                      },
+                      "lining": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "standard",
+                          "blackout",
+                          "thermal"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "source": {
+                    "default": "manual",
+                    "type": "string",
+                    "enum": [
+                      "manual",
+                      "laser",
+                      "camera",
+                      "ar",
+                      "lidar"
+                    ]
+                  },
+                  "notes": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "product",
+                  "widthMm",
+                  "heightMm",
+                  "mount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add a measured opening. Impossible measurements are refused (422) with the engine issue codes.",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/openings/{id}/history": {
+      "get": {
+        "operationId": "MeasurementsController_history",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Every recorded version of an opening (who changed what, when).",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/projects/{id}/measurements/submit": {
+      "post": {
+        "operationId": "MeasurementsController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Submit for approval (locks editing). All openings must calculate without errors.",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/projects/{id}/measurements/approve": {
+      "post": {
+        "operationId": "MeasurementsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Approve submitted measurements. Freezes a snapshot of every opening and its quantities.",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/projects/{id}/measurements/return": {
+      "post": {
+        "operationId": "MeasurementsController_giveBack",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Return submitted measurements for correction (unlocks editing).",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/projects/{id}/measurements/reopen": {
+      "post": {
+        "operationId": "MeasurementsController_reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Reopen approved measurements; the next approval becomes a new version. Earlier snapshots stay.",
+        "tags": [
+          "measurements"
+        ]
+      }
+    },
+    "/projects/{id}/measurements/approvals/{version}": {
+      "get": {
+        "operationId": "MeasurementsController_approval",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "measurements"
+        ]
+      }
     }
   },
   "info": {
     "title": "SMART PROJECTS API",
     "description": "Standalone project-management platform. Session cookie `sp_session`; state-changing requests must send header `X-SP-CSRF: 1`. All data is scoped to the tenant of the session.",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "contact": {}
   },
   "tags": [],
