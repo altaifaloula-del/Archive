@@ -13,11 +13,18 @@ export interface RequestContext {
 export const PUBLIC = 'sp:public';
 export const PERMISSIONS = 'sp:permissions';
 export const PORTAL = 'sp:portal';
+export const PERMISSIONS_ANY_SCOPE = 'sp:permissions-any-scope';
 
 /** No session required. */
 export const Public = () => SetMetadata(PUBLIC, true);
 /** Requires at least one of the listed permissions with tenant-wide scope. */
 export const RequirePermission = (...keys: string[]) => SetMetadata(PERMISSIONS, keys);
+/**
+ * Requires at least one of the listed permissions in ANY scope (tenant, company, branch or project).
+ * Used for list endpoints whose rows are then filtered per project (e.g. a project-scoped manager
+ * may open /projects and sees only their projects).
+ */
+export const RequireAnyScope = (...keys: string[]) => SetMetadata(PERMISSIONS_ANY_SCOPE, keys);
 /** Allows customer/supplier portal users (staff-only by default). */
 export const AllowPortal = () => SetMetadata(PORTAL, true);
 

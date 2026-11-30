@@ -10,17 +10,42 @@ export class DashboardController {
 
   @Get('dashboard/summary')
   @RequirePermission('dashboard.view')
-  @ApiOperation({ summary: 'Live counts for the tenant. Sections the user may not see are omitted.' })
+  @ApiOperation({ summary: 'Live figures for the user. Sections the user may not see are omitted; project figures cover only visible projects.' })
   summary(@Ctx() ctx: RequestContext) {
     return this.db.tx(ctx, async (c) => {
       const can = async (k: string) => (await c.query('SELECT sp.has_permission($1,$2) ok', [ctx.userId, k])).rows[0].ok as boolean;
+      const anyScope = async (k: string) => (await c.query(
+        `SELECT EXISTS (SELECT 1 FROM sp.role_assignments ra JOIN sp.role_permissions rp ON rp.role_id = ra.role_id
+                        WHERE ra.membership_id = $1 AND rp.permission_key = $2) ok`, [ctx.membershipId, k])).rows[0].ok as boolean;
       const out: Record<string, unknown> = {};
       out.organisation = (await c.query(
         `SELECT (SELECT count(*) FROM sp.companies)::int companies, (SELECT count(*) FROM sp.branches)::int branches,
                 (SELECT count(*) FROM sp.memberships WHERE is_active AND kind = 'staff')::int active_staff,
                 (SELECT count(*) FROM sp.project_types WHERE is_active)::int project_types`)).rows[0];
-      if (await can('projects.view')) {
-        out.projectsByStatus = (await c.query('SELECT status, count(*)::int n FROM sp.projects GROUP BY status ORDER BY status')).rows;
+      if (await anyScope('projects.view')) {
+        out.projects = (await c.query(
+          `SELECT count(*) FILTER (WHERE status = 'active')::int active,
+                  count(*) FILTER (WHERE status = 'active' AND due_date < sp.today())::int late,
+                  count(*) FILTER (WHERE status = 'on_hold')::int on_hold,
+                  count(*) FILTER (WHERE status = 'closed' AND closed_at >= date_trunc('month', now()))::int closed_this_month
+           FROM sp.projects p WHERE sp.can_project('projects.view', p.id)`)).rows[0];
+        out.projectsByStage = (await c.query(
+          `SELECT pt.key AS type_key, p.stage_key, s->>'name_ar' AS name_ar, s->>'name_en' AS name_en, count(*)::int n
+           FROM sp.projects p JOIN sp.project_types pt ON pt.id = p.project_type_id
+           LEFT JOIN LATERAL (SELECT x AS s, i FROM jsonb_array_elements(pt.default_stages) WITH ORDINALITY y(x, i) WHERE x->>'key' = p.stage_key) st ON true
+           WHERE p.status = 'active' AND sp.can_project('projects.view', p.id)
+           GROUP BY pt.key, p.stage_key, s, st.i ORDER BY pt.key, st.i`)).rows;
+      }
+      out.myTasks = (await c.query(
+        `SELECT count(*) FILTER (WHERE status <> 'done')::int open,
+                count(*) FILTER (WHERE status <> 'done' AND due_date < sp.today())::int overdue,
+                count(*) FILTER (WHERE status <> 'done' AND due_date = sp.today())::int due_today
+         FROM sp.tasks WHERE assignee_membership_id = $1`, [ctx.membershipId])).rows[0];
+      if (await anyScope('contacts.view')) {
+        out.followUps = (await c.query(
+          `SELECT count(*) FILTER (WHERE follow_up_at < now())::int overdue,
+                  count(*) FILTER (WHERE follow_up_at >= now() AND follow_up_at < now() + interval '1 day')::int next_24h
+           FROM sp.contact_interactions WHERE NOT follow_up_done AND follow_up_at IS NOT NULL AND created_by = sp.current_user_id()`)).rows[0];
       }
       if (await can('audit_log.view')) {
         out.recentActivity = (await c.query(

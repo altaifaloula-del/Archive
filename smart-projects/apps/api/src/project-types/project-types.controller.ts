@@ -1,7 +1,7 @@
 import { Body, Controller, Get, NotFoundException, Post } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { Ctx, RequestContext, RequirePermission } from '../auth/context';
+import { Ctx, RequestContext, RequireAnyScope, RequirePermission } from '../auth/context';
 import { jsonSchema, parse } from '../common/http';
 import { Db } from '../db/db.service';
 
@@ -22,7 +22,7 @@ export class ProjectTypesController {
   }
 
   @Get('project-types')
-  @RequirePermission('settings.view', 'projects.view')
+  @RequireAnyScope('settings.view', 'projects.view')
   list(@Ctx() ctx: RequestContext) {
     return this.db.tx(ctx, async (c) => (await c.query(
       `SELECT p.*, (SELECT count(*)::int FROM sp.projects x WHERE x.project_type_id = p.id) AS projects

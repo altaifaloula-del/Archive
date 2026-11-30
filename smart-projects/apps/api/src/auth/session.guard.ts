@@ -4,7 +4,7 @@ import { Request } from 'express';
 import { sha256 } from '../common/crypto';
 import { config } from '../config';
 import { Db } from '../db/db.service';
-import { PERMISSIONS, PORTAL, PUBLIC, RequestContext } from './context';
+import { PERMISSIONS, PERMISSIONS_ANY_SCOPE, PORTAL, PUBLIC, RequestContext } from './context';
 
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -46,6 +46,15 @@ export class SessionGuard implements CanActivate {
       const ok = await this.db.tx(req.ctx, async (c) =>
         (await c.query('SELECT bool_or(sp.has_permission($1, k)) ok FROM unnest($2::text[]) k', [req.ctx!.userId, required])).rows[0].ok);
       if (!ok) throw new ForbiddenException({ error: 'permission_denied', required });
+    }
+    const anyScope = meta<string[]>(PERMISSIONS_ANY_SCOPE);
+    if (anyScope?.length) {
+      const ok = await this.db.tx(req.ctx, async (c) => (await c.query(
+        `SELECT EXISTS (SELECT 1 FROM sp.role_assignments ra
+                        JOIN sp.role_permissions rp ON rp.role_id = ra.role_id
+                        WHERE ra.membership_id = $1 AND rp.permission_key = ANY($2)) ok`,
+        [req.ctx!.membershipId, anyScope])).rows[0].ok);
+      if (!ok) throw new ForbiddenException({ error: 'permission_denied', required: anyScope });
     }
     return true;
   }
