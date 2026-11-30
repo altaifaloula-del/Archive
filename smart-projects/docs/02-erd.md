@@ -220,6 +220,30 @@ erDiagram
 - الأرصدة ومتوسط التكلفة يحدّثها `sp.stock_apply()` (SECURITY DEFINER) عند كل حركة؛ التطبيق لا يكتبها.
 - السجل والسندات للإضافة فقط (منع على مستوى الأمر: UPDATE/DELETE/TRUNCATE).
 
+## 5ب. التنفيذ والتركيب ✅ (المرحلة 8، الترحيل 010)
+
+```mermaid
+erDiagram
+  TEAMS ||--o{ TEAM_MEMBERS : has
+  MEMBERSHIPS ||--o{ TEAM_MEMBERS : "belongs to"
+  MEASUREMENT_APPROVALS ||--o{ WORK_ORDERS : "frozen copy of"
+  PROJECTS ||--o{ WORK_ORDERS : has
+  WORK_ORDERS ||--|{ WORK_ORDER_LINES : "one per opening"
+  WORK_ORDERS ||--o{ WORK_ORDER_MATERIALS : "materials issued"
+  STOCK_DOCUMENTS ||--o{ WORK_ORDER_MATERIALS : "issue documents"
+  PROJECTS ||--o{ INSTALLATION_JOBS : has
+  TEAMS ||--o{ INSTALLATION_JOBS : "booked (no overlap)"
+  INSTALLATION_JOBS ||--|{ INSTALLATION_CHECKLIST : has
+  INSTALLATION_JOBS ||--o{ ATTACHMENTS : photos
+  PROJECTS ||--o{ HANDOVERS : has
+  INSTALLATION_JOBS ||--o{ HANDOVERS : "delivered by"
+  WORK_ORDERS { text status "draft|released|in_progress|completed|cancelled" int measurement_version }
+  WORK_ORDER_LINES { jsonb spec "frozen" text status "pending|in_progress|done" }
+  INSTALLATION_JOBS { timestamptz starts_at timestamptz ends_at text status "scheduled|in_progress|completed|cancelled" }
+  ATTACHMENTS { text content_type "jpeg|png|webp" int size_bytes "<= 5 MB" bytea data text sha256 }
+  HANDOVERS { text status "draft|signed (final)" bytea signature_png jsonb summary }
+```
+
 ## 6. الاعتمادات والذكاء الاصطناعي والتكامل
 
 ```mermaid

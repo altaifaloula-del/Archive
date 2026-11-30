@@ -33,7 +33,7 @@ const NAV: { group?: TKey; items: NavItem[] }[] = [
       { href: '/settings/users', label: 'nav_users', icon: 'users', perms: ['users.view'] },
       { href: '/settings/roles', label: 'nav_roles', icon: 'shield', perms: ['roles.view'] },
       { href: '/settings/sectors', label: 'nav_sectors', icon: 'layers', perms: ['settings.view'] },
-      { href: '/settings/teams', label: 'nav_teams', icon: 'users', perms: ['execution.view'], anyScope: true },
+      { href: '/settings/teams', label: 'nav_teams', icon: 'users', perms: ['execution.create', 'settings.edit'] },
       { href: '/settings/warehouses', label: 'nav_warehouses', icon: 'warehouse', perms: ['inventory.view'], anyScope: true },
       { href: '/settings/pricing', label: 'nav_pricing', icon: 'coins', perms: ['settings.view'] },
       { href: '/settings/audit', label: 'nav_audit', icon: 'history', perms: ['audit_log.view'] },
