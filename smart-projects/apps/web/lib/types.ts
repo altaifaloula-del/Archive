@@ -23,7 +23,7 @@ export interface ProjectDetail {
   history: { id: number; from_stage: string | null; to_stage: string | null; from_status: string | null; to_status: string | null;
     note: string | null; changed_at: string; changed_by_name: string | null }[];
   taskStats: { total: number; done: number; overdue: number; blocked: number };
-  rights: { editProject: boolean; approve: boolean; createTask: boolean; editTask: boolean; deleteTask: boolean; viewMeasurements: boolean; viewQuotations: boolean };
+  rights: { editProject: boolean; approve: boolean; createTask: boolean; editTask: boolean; deleteTask: boolean; viewMeasurements: boolean; viewQuotations: boolean; viewProcurement: boolean; viewCosts: boolean };
 }
 
 export interface SectorSchema {

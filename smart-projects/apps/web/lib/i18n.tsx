@@ -6,6 +6,7 @@ import { arCatalog, enCatalog } from './i18n-catalog';
 import { arMeasure, enMeasure } from './i18n-measure';
 import { arProjects, enProjects } from './i18n-projects';
 import { arQuote, enQuote } from './i18n-quote';
+import { arStock, enStock } from './i18n-stock';
 import { dirOf, Locale, LOCALE_COOKIE } from './locale';
 
 export type { Locale } from './locale';
@@ -335,9 +336,9 @@ const enBase: typeof arBase = {
   err_last_admin: 'At least one active administrator must remain',
 };
 
-const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote };
+const ar = { ...arBase, ...arProjects, ...arMeasure, ...arCatalog, ...arQuote, ...arStock };
 type Dict = typeof ar;
-const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote };
+const en: Dict = { ...enBase, ...enProjects, ...enMeasure, ...enCatalog, ...enQuote, ...enStock };
 
 export const dictionaries: Record<Locale, Dict> = { ar, en };
 export type TKey = keyof Dict;
@@ -360,6 +361,8 @@ export const moduleLabels: Record<string, [string, string]> = {
   measurement_sets: ['حالة القياسات', 'Measurement status'],
   quotation_versions: ['إصدارات العروض', 'Quotation versions'],
   quotation_lines: ['بنود العروض', 'Quotation lines'], pricing_settings: ['إعدادات التسعير', 'Pricing settings'],
+  warehouses: ['المستودعات', 'Warehouses'], purchase_order_lines: ['بنود أوامر الشراء', 'Purchase order lines'],
+  stock_documents: ['سندات المخزون', 'Stock documents'],
   items: ['الأصناف', 'Items'], item_categories: ['تصنيفات الأصناف', 'Item categories'], samples: ['العينات', 'Samples'],
 };
 export const actionLabels: Record<string, [string, string]> = {
@@ -391,6 +394,10 @@ export function errorText(e: unknown, t: (k: TKey) => string): string {
   const err = e as { status?: number; code?: string; message?: string };
   if (err?.status === 429) return t('err_too_many');
   if (err?.message && /at least one active administrator/.test(err.message)) return t('err_last_admin');
+  if (err?.code === 'insufficient_stock') {
+    const b = (e as { body?: { sku?: string; available?: string; requested?: string } }).body;
+    return `${t('err_insufficient_stock')} ${b?.sku ?? ''}: ${Number(b?.available ?? 0)} / ${Number(b?.requested ?? 0)}`;
+  }
   const key = `err_${err?.code}` as TKey;
   return key in dictionaries.ar ? t(key) : t('err_generic');
 }

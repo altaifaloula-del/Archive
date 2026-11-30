@@ -599,3 +599,9 @@ h1 .bi-en { display: inline; font-size: .6em; margin-inline-start: 6px; }
   .quote-sticky strong { color: var(--gold-100); font-size: 16px; }
   .quote-sticky .low { color: #FCA5A5; }
 }
+
+/* Procurement & inventory (Phase 7) */
+td > .swatch { width: 14px; height: 14px; border-radius: 4px; margin-inline-end: 6px; }
+.stock-lines select.input { min-width: 220px; }
+.stock-lines td { padding: 6px; }
+.needs-table td { vertical-align: top; }
