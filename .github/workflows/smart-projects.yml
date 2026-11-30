@@ -6,7 +6,7 @@ on:
     paths: ['smart-projects/**', '.github/workflows/smart-projects.yml']
 
 jobs:
-  database:
+  test:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -16,6 +16,9 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PG_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      NEXT_TELEMETRY_DISABLED: '1'
     defaults:
       run:
         working-directory: smart-projects
@@ -27,7 +30,17 @@ jobs:
           cache: npm
           cache-dependency-path: smart-projects/package-lock.json
       - run: npm ci
-      - name: Migrations, tenant isolation, RBAC, audit and rollback tests
-        env:
-          PG_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      - run: npm audit --omit=dev
+      - name: Build API and web
+        run: npm run build
+      - name: Database tests (isolation, RBAC, audit, auth, rollback)
         run: npm run test:db
+      - name: API unit and HTTP end-to-end tests
+        run: db/scripts/test-db.sh -- npm -w apps/api test
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Browser end-to-end tests (Arabic/English, RTL/LTR, mobile)
+        run: db/scripts/test-db.sh -- e2e/run.sh
+      - name: Server logs on failure
+        if: failure()
+        run: cat /tmp/sp-api.log /tmp/sp-web.log || true
