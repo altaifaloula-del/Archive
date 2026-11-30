@@ -44,6 +44,7 @@
 | 13 | دليل الإدارة | [docs/21-admin-guide.md](docs/21-admin-guide.md) |
 | 14 | دليل النشر والتشغيل | [docs/22-deployment-guide.md](docs/22-deployment-guide.md) + [docs/05-operations-guide.md](docs/05-operations-guide.md) + `deploy/` |
 | 15 | تقرير جاهزية الإنتاج | [docs/25-production-readiness.md](docs/25-production-readiness.md) |
+| — | خطة التجربة التشغيلية (UAT) ونماذجها | [docs/27-uat-plan.md](docs/27-uat-plan.md) + `docs/uat/` |
 | — | المستشارون (وكلاء Claude للتصميم والبناء، خارج المنصة) | [docs/26-claude-advisors.md](docs/26-claude-advisors.md) + `.claude/agents/` |
 
 ## الهيكل
