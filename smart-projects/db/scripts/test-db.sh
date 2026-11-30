@@ -45,6 +45,13 @@ fi
 
 (cd "$ROOT" && node --test db/tests/*.test.mjs)
 
+echo "→ rollback check: 018 (down restores the approvals module; re-applied at the end)"
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/018_remove_approvals_module.down.sql"
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM sp.permissions WHERE key LIKE 'approvals.%'")" = 6 ] || { echo "018 down did not restore the permissions"; exit 1; }
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM sp.system_role_matrix WHERE module = 'approvals'")" = 5 ] || { echo "018 down did not restore the role matrix"; exit 1; }
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -c "DO \$\$ DECLARE t uuid; n int; BEGIN FOR t IN SELECT id FROM sp.tenants LOOP PERFORM set_config('app.tenant_id', t::text, true); SELECT count(*) INTO n FROM sp.role_permissions rp JOIN sp.roles r ON r.id = rp.role_id WHERE r.key = 'tenant_admin' AND rp.permission_key IN ('approvals.view','approvals.approve'); IF n <> 2 THEN RAISE EXCEPTION 'grants %', n; END IF; END LOOP; END \$\$" >/dev/null || { echo "018 down did not restore the tenant grants"; exit 1; }
+echo "✓ 018 down succeeded"
+
 echo "→ rollback check: 017 (down restores the council schema; re-applied after the older checks)"
 psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/017_remove_ai_council.down.sql"
 [ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM pg_tables WHERE schemaname='sp' AND tablename IN ('ai_runs','ai_findings','approval_requests','ai_memory','ai_agent_settings')")" = 5 ] || { echo "017 down did not restore the council tables"; exit 1; }
@@ -106,6 +113,11 @@ psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/017_remove_ai_co
 [ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM sp.permissions WHERE key LIKE 'ai\\_council.%'")" = 0 ] || { echo "017 left council permissions behind"; exit 1; }
 [ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM sp.plans WHERE 'ai_council' = ANY (features)")" = 0 ] || { echo "017 left the plan feature behind"; exit 1; }
 echo "✓ 017 rollback and re-apply succeeded"
+echo "→ re-apply 018"
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/db/migrations/018_remove_approvals_module.sql"
+[ "$(psql "$OWNER_URL" -tAc "SELECT (SELECT count(*) FROM sp.permissions WHERE key LIKE 'approvals.%') + (SELECT count(*) FROM sp.system_role_matrix WHERE module = 'approvals')")" = 0 ] || { echo "018 left the approvals module behind"; exit 1; }
+psql "$OWNER_URL" -v ON_ERROR_STOP=1 -q -c "DO \$\$ DECLARE t uuid; n int; BEGIN FOR t IN SELECT id FROM sp.tenants LOOP PERFORM set_config('app.tenant_id', t::text, true); SELECT count(*) INTO n FROM sp.role_permissions WHERE permission_key LIKE 'approvals.%'; IF n <> 0 THEN RAISE EXCEPTION 'grants %', n; END IF; END LOOP; END \$\$" >/dev/null || { echo "018 left role grants behind"; exit 1; }
+echo "✓ 018 rollback and re-apply succeeded"
 
 echo "→ rollback check: down migration, then re-apply"
 ADMIN_DB_URL="$(printf %s "$PG_ADMIN_URL" | sed -E "s#/postgres(\?|$)#/$DB\1#")"
@@ -121,10 +133,10 @@ echo "→ migration tracking: a second run applies nothing; a changed applied fi
 psql "$OWNER_URL" -q -c "UPDATE public.schema_migrations SET sha256 = 'changed' WHERE filename = '001_core_platform.sql'"
 if "$ROOT/db/scripts/migrate.sh" >/dev/null 2>&1; then echo "a changed migration was not detected"; exit 1; fi
 psql "$OWNER_URL" -q -c "UPDATE public.schema_migrations SET sha256 = '$(sha256sum "$ROOT/db/migrations/001_core_platform.sql" | cut -d' ' -f1)' WHERE filename = '001_core_platform.sql'"
-"$ROOT/db/scripts/migrate.sh" --rollback 017_remove_ai_council.sql >/dev/null
-[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM public.schema_migrations WHERE filename LIKE '017_%'")" = 0 ] || { echo "--rollback did not forget 017"; exit 1; }
-if "$ROOT/db/scripts/migrate.sh" --rollback 015_security_integrations_saas.sql >/dev/null 2>&1; then echo "--rollback skipped over a later migration"; exit 1; fi
-[ "$("$ROOT/db/scripts/migrate.sh" | grep -c '^→')" = 1 ] || { echo "migrate.sh did not re-apply exactly 017"; exit 1; }
+"$ROOT/db/scripts/migrate.sh" --rollback 018_remove_approvals_module.sql >/dev/null
+[ "$(psql "$OWNER_URL" -tAc "SELECT count(*) FROM public.schema_migrations WHERE filename LIKE '018_%'")" = 0 ] || { echo "--rollback did not forget 018"; exit 1; }
+if "$ROOT/db/scripts/migrate.sh" --rollback 016_performance.sql >/dev/null 2>&1; then echo "--rollback skipped over a later migration"; exit 1; fi
+[ "$("$ROOT/db/scripts/migrate.sh" | grep -c '^→')" = 1 ] || { echo "migrate.sh did not re-apply exactly 018"; exit 1; }
 echo "✓ migration tracking (apply once, checksum guard, --rollback)"
 
 echo "→ backup and restore (encrypted), compared table by table"

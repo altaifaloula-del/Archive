@@ -9,7 +9,7 @@ import { config } from '../config';
 import { Db } from '../db/db.service';
 import { checkWebhookUrl, deliver } from './webhooks';
 
-/** Modules an API key may be given. Never: users, roles, settings, integrations, audit log, approvals, payments, the council. */
+/** Modules an API key may be given. Never: users, roles, settings, integrations, audit log, payments. */
 export const KEY_MODULES = ['projects', 'tasks', 'contacts', 'measurements', 'catalog', 'quotations', 'procurement', 'purchase_orders', 'inventory', 'execution',
   'finance', 'warranty', 'documents', 'reports'];
 export const EVENTS = ['invoice.issued', 'payment.received', 'quotation.accepted', 'quotation.rejected', 'purchase_order.approved', 'project.stage_changed',

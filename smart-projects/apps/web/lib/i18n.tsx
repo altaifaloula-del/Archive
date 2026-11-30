@@ -356,7 +356,7 @@ export const moduleLabels: Record<string, [string, string]> = {
   purchase_orders: ['أوامر الشراء', 'Purchase orders'], inventory: ['المخزون', 'Inventory'], execution: ['التنفيذ والتركيب', 'Execution'],
   finance: ['المالية', 'Finance'], payments: ['المدفوعات', 'Payments'], warranty: ['الضمان والصيانة', 'Warranty'],
   documents: ['المستندات', 'Documents'], reports: ['التقارير', 'Reports'],
-  approvals: ['الاعتمادات', 'Approvals'], users: ['المستخدمون', 'Users'], roles: ['الأدوار', 'Roles'],
+  users: ['المستخدمون', 'Users'], roles: ['الأدوار', 'Roles'],
   settings: ['الإعدادات', 'Settings'], integrations: ['التكاملات', 'Integrations'], audit_log: ['سجل التدقيق', 'Audit log'],
   companies: ['الشركات', 'Companies'], branches: ['الفروع', 'Branches'], memberships: ['العضويات', 'Memberships'],
   role_assignments: ['إسناد الأدوار', 'Role assignments'], role_permissions: ['صلاحيات الأدوار', 'Role permissions'],
